@@ -148,6 +148,49 @@ test("Gemini HTTP adapter with a mock provider", async (t) => {
     },
   );
   await t.test(
+    "jd extraction and mock interview validate payloads without leaking identity",
+    async () => {
+      assert.deepEqual(
+        await generate({ jd: "Need Java, Spring Boot, and SQL" }, async () =>
+          mockAnswer({
+            title: "Backend Engineer",
+            skills: ["java", "spring", "java", "sql"],
+          }),
+        ),
+        { title: "Backend Engineer", skills: ["java", "spring", "sql"] },
+      );
+      let interviewBody = "";
+      const turn = await generate(
+        {
+          interview: {
+            profile,
+            focusSkill: "sql",
+            turn: {
+              question: "How do LEFT JOIN and COUNT interact?",
+              answer: "Count a non-null right-table primary key.",
+            },
+          },
+        },
+        async (_, init) => {
+          interviewBody = String(init?.body);
+          return mockAnswer({
+            targetSkill: "sql",
+            nextQuestion: "When would you add a composite index?",
+            verdict: "Strong",
+            strengths: "Correctly identified nullable right-side rows.",
+            missing: "Mentioned grouping behavior briefly.",
+            takeaway: "Use COUNT(right.id) on outer joins.",
+          });
+        },
+      );
+      assert.ok("verdict" in turn && "targetSkill" in turn);
+      assert.equal(turn.verdict, "Strong");
+      assert.equal(turn.targetSkill, "sql");
+      assert.ok(!interviewBody.includes(profile.name));
+      assert.ok(!interviewBody.includes('"answers"'));
+    },
+  );
+  await t.test(
     "reject malformed, truncated and score-bearing results and upstream errors",
     async () => {
       for (const response of [

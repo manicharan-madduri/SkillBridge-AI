@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -11,8 +11,10 @@ import {
   Plus,
   Search,
   Sparkles,
+  Upload,
   X,
 } from "lucide-react";
+import { parseResumeFile } from "../lib/resumeParser";
 import {
   analyze,
   careers,
@@ -24,6 +26,7 @@ import {
 } from "../lib/engine";
 import {
   careerKeys,
+  careerGroups,
   roles,
   RoleSelect,
   Logo,
@@ -184,7 +187,11 @@ function Auth({ page, p, go, enter, accounts }: Props) {
   );
 }
 function CareerPicker({ p, save, go }: Tools) {
-  const [c, change] = useState(p.career);
+  const [c, change] = useState(p.career),
+    [group, setGroup] = useState("");
+  const visible = group
+    ? (careerGroups.find((g) => g.short === group)?.keys ?? careerKeys)
+    : careerKeys;
   return (
     <main className="flow">
       <div className="label">01 / 03 &nbsp; · &nbsp; Career path</div>
@@ -193,8 +200,27 @@ function CareerPicker({ p, save, go }: Tools) {
         Choose a target for your assessment. You can switch later without losing
         any skill evidence.
       </p>
+      <div className="tags selectable" role="group" aria-label="Filter career tracks">
+        <button
+          type="button"
+          aria-pressed={group === ""}
+          onClick={() => setGroup("")}
+        >
+          All ({careerKeys.length})
+        </button>
+        {careerGroups.map((g) => (
+          <button
+            key={g.short}
+            type="button"
+            aria-pressed={group === g.short}
+            onClick={() => setGroup(g.short)}
+          >
+            {g.short}
+          </button>
+        ))}
+      </div>
       <div className="options">
-        {careerKeys.map((k) => {
+        {visible.map((k) => {
           const Icon = roles[k].icon;
           return (
             <button key={k} aria-pressed={c === k} onClick={() => change(k)}>
@@ -243,7 +269,33 @@ function Skills({
     [pending, wait] = useState(false),
     [found, show] = useState<string[]>([]),
     [message, notify] = useState("");
+  const fileRef = useRef<HTMLInputElement>(null);
   const { declared } = draft;
+  const sampleResume =
+    "Built REST APIs with Java, Spring Boot, and PostgreSQL, plus a React and TypeScript dashboard using HTML, CSS, Git, and Playwright tests. Deployed with Docker on Linux.";
+  async function handleFile(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    wait(true);
+    try {
+      const parsed = await parseResumeFile(file);
+      paste(parsed.text);
+      const keys = extract(parsed.text);
+      show(keys);
+      notify(
+        `Loaded ${file.name}${parsed.truncated ? " (trimmed to 8,000 chars)" : ""} · ` +
+          (keys.length
+            ? `${keys.length} skill${keys.length === 1 ? "" : "s"} found locally. Review, add, or run Extract with Gemini.`
+            : "No local keyword matches yet. Try Extract with Gemini or select manually below."),
+      );
+    } catch (err) {
+      show([]);
+      notify(errorText(err));
+    } finally {
+      wait(false);
+    }
+  }
   function toggle(k: string) {
     const copy = { ...declared };
     if (copy[k]) delete copy[k];
@@ -259,7 +311,19 @@ function Skills({
       skills[k].name.toLowerCase().includes(search.toLowerCase()) ||
       k.includes(search.toLowerCase()),
   );
+  function addAllFound() {
+    const copy = { ...declared };
+    for (const k of found) {
+      if (!copy[k]) copy[k] = 1;
+    }
+    edit({ ...draft, declared: copy });
+  }
   async function scan(ai: boolean) {
+    if (!text.trim()) {
+      show([]);
+      notify("Paste a résumé or project description above first.");
+      return;
+    }
     let keys = extract(text),
       source = "Local keyword match";
     if (ai) {
@@ -278,7 +342,10 @@ function Skills({
       source +
         " · " +
         (keys.length
-          ? "Review the matches below."
+          ? keys.length +
+            " skill" +
+            (keys.length === 1 ? "" : "s") +
+            " found. Review or add matches below."
           : "No supported skills detected. Choose skills manually below."),
     );
   }
@@ -355,16 +422,34 @@ function Skills({
             }}
           />
           <p>
-            Local matching stays on this device.{" "}
+            Upload a .pdf, .docx, .txt, or .md file or paste text below. Local
+            matching stays on this device.{" "}
             {gemini
               ? "Choosing Gemini sends this text to Google for extraction. Remove contact details and sensitive data first."
               : "Gemini is not configured. Review local matches before adding them."}
           </p>
+          <input
+            ref={fileRef}
+            type="file"
+            accept=".pdf,.docx,.txt,.md,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
+            aria-label="Upload résumé file"
+            hidden
+            onChange={handleFile}
+          />
           <div className="actions">
             <button
               type="button"
               className="outline"
-              disabled={!text.trim() || pending}
+              disabled={pending}
+              onClick={() => fileRef.current?.click()}
+            >
+              <Upload size={16} />
+              Upload résumé
+            </button>
+            <button
+              type="button"
+              className="outline"
+              disabled={pending}
               onClick={() => scan(false)}
             >
               Find locally
@@ -373,15 +458,40 @@ function Skills({
               <button
                 type="button"
                 className="link"
-                disabled={!text.trim() || pending}
+                disabled={pending}
                 onClick={() => scan(true)}
               >
                 <Sparkles />
                 {pending ? "Checking…" : "Extract with Gemini"}
               </button>
             )}
+            <button
+              type="button"
+              className="link mutedLink"
+              disabled={pending}
+              onClick={() => {
+                paste(sampleResume);
+                show([]);
+                notify("Sample description loaded. Click Find locally or Extract with Gemini.");
+              }}
+            >
+              Try sample text
+            </button>
           </div>
-          {message && <p role="status">{message}</p>}
+          {message && (
+            <div className="resumeStatus">
+              <p role="status">{message}</p>
+              {found.some((k) => !declared[k]) && (
+                <button
+                  type="button"
+                  className="link"
+                  onClick={addAllFound}
+                >
+                  <Plus size={15} /> Add all matches
+                </button>
+              )}
+            </div>
+          )}
           <div className="tags">
             {found.map((k) => (
               <button

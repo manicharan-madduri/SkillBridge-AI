@@ -20,15 +20,38 @@ import {
   Coffee,
   Layers,
   ShieldCheck,
+  Terminal,
+  Cpu,
+  Shield,
+  Sparkles,
+  Smartphone,
+  Palette,
+  Radio,
+  Link2,
+  Workflow,
+  ServerCog,
+  Network,
+  Boxes,
+  FlaskConical,
+  Gauge,
 } from "lucide-react";
-import { analyze, careers, skills, type Career, blank } from "../lib/engine";
-import { Logo, Modal, roles, careerKeys, type Tools } from "./Common";
+import { analyze, careers, paths, skills, type Career, blank } from "../lib/engine";
+import {
+  Logo,
+  Modal,
+  roles,
+  careerKeys,
+  careerGroups,
+  type Tools,
+} from "./Common";
 const Bridge = dynamic(() => import("./Bridge"), { ssr: false });
-const nodes: Record<Career, string[]> = {
+const baseNodes: Partial<Record<Career, string[]>> = {
   full: ["js", "react", "sql", "java", "git"],
   front: ["html", "react", "ts", "css", "git"],
   java: ["java", "spring", "sql", "api", "git"],
 };
+const nodesFor = (c: Career) =>
+  baseNodes[c] ?? Object.keys(paths[c]).slice(0, 5);
 const positions = [
   [15, 67],
   [32, 54],
@@ -60,9 +83,29 @@ function SymbolIcon({ k }: { k: string }) {
         java: Coffee,
         spring: Orbit,
         sql: Database,
+        nosql: Database,
         html: Code2,
         css: Layers,
         api: GitFork,
+        python: Code2,
+        dsa: Cpu,
+        oops: Boxes,
+        sysdesign: Network,
+        linux: Terminal,
+        os_dcn: Cpu,
+        ml: BrainCircuit,
+        genai: Sparkles,
+        dataeng: Workflow,
+        mlops: Gauge,
+        docker: ServerCog,
+        cicd: Workflow,
+        security: Shield,
+        mobile: Smartphone,
+        qa_auto: FlaskConical,
+        testing: FlaskConical,
+        uiux: Palette,
+        solidity: Link2,
+        iot: Radio,
       } as Record<string, typeof Coffee>
     )[k] || Atom;
   return <Icon />;
@@ -245,7 +288,7 @@ export default function Home({ go, p, email, save, accounts }: Tools) {
           >
             <Bridge />
 
-            {nodes[career].map((k, i) => (
+            {nodesFor(career).map((k, i) => (
               <button
                 key={k}
                 aria-label={"Explore " + skills[k].name}
@@ -271,10 +314,14 @@ export default function Home({ go, p, email, save, accounts }: Tools) {
                 value={career}
                 onChange={(e) => set(e.target.value as Career)}
               >
-                {careerKeys.map((c) => (
-                  <option key={c} value={c}>
-                    {careers[c]}
-                  </option>
+                {careerGroups.map((group) => (
+                  <optgroup key={group.label} label={group.label}>
+                    {group.keys.map((c) => (
+                      <option key={c} value={c}>
+                        {careers[c]}
+                      </option>
+                    ))}
+                  </optgroup>
                 ))}
               </select>
             </div>
@@ -289,7 +336,7 @@ export default function Home({ go, p, email, save, accounts }: Tools) {
           <button
             onClick={() => document.getElementById("paths")?.scrollIntoView()}
           >
-            <b>03</b>
+            <b>{String(careerKeys.length).padStart(2, "0")}</b>
             <small>Career paths</small>
           </button>
           <button onClick={() => start()}>

@@ -521,11 +521,16 @@ footer > button:not(.logo) {
 }
 .paths {
   margin-top: 42px;
-  align-items: center;
+  align-items: start;
   background: var(--panel);
 }
+.paths > div:first-child {
+  max-height: 440px;
+  overflow-y: auto;
+  border-right: 1px solid var(--line);
+}
 .paths > div:first-child button {
-  padding: 25px 16px;
+  padding: 20px 16px;
   border-bottom: 1px solid #c9c1b3;
 }
 .paths button[aria-pressed="true"] {
@@ -550,6 +555,7 @@ footer.flex {
   left: auto;
   bottom: 5%;
   right: 4%;
+  max-width: 90%;
 }
 .detail {
   background-size: auto 245%;
@@ -557,6 +563,13 @@ footer.flex {
 }
 .pitch h1 {
   letter-spacing: -0.078em;
+}
+@media (max-width: 780px) {
+  .paths > div:first-child {
+    max-height: 290px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
 }
 @media (max-width: 760px) {
   .pitch h1 {

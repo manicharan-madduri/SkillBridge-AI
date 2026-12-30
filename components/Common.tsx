@@ -1,4 +1,25 @@
-import { PanelsTopLeft, Database, Layers3, X } from "lucide-react";
+import {
+  BarChart3,
+  Boxes,
+  BrainCircuit,
+  Cpu,
+  Database,
+  FlaskConical,
+  Gauge,
+  Layers3,
+  Link2,
+  Network,
+  Palette,
+  PanelsTopLeft,
+  Radio,
+  ServerCog,
+  Shield,
+  Smartphone,
+  Sparkles,
+  Terminal,
+  Workflow,
+  X,
+} from "lucide-react";
 import { useRef, useEffect } from "react";
 import { type Career, type Profile, careers } from "../lib/engine";
 export type Page =
@@ -12,6 +33,7 @@ export type Page =
   | "compare"
   | "roadmap"
   | "projects"
+  | "interview"
   | "profile"
   | "gaps";
 export type Mode = "guest" | "demo" | "account";
@@ -27,7 +49,34 @@ export type Tools = {
   page: Page;
 };
 export const careerKeys = Object.keys(careers) as Career[];
-export const roles = {
+export const careerGroups: { label: string; short: string; keys: Career[] }[] = [
+  {
+    label: "Software Engineering",
+    short: "Software",
+    keys: ["java", "front", "full"],
+  },
+  {
+    label: "Core CS Fundamentals",
+    short: "Core CS",
+    keys: ["dsa", "sysdesign", "linux", "oops"],
+  },
+  {
+    label: "AI & Data Tracks",
+    short: "AI & Data",
+    keys: ["genai", "aiml", "datascience", "dataeng", "mlops"],
+  },
+  {
+    label: "Infrastructure, DevOps & Security",
+    short: "Infra & Security",
+    keys: ["devops", "cyber", "dbeng"],
+  },
+  {
+    label: "Specialized Development & Testing",
+    short: "Specialized",
+    keys: ["mobile", "qa", "uiux", "web3", "iot"],
+  },
+];
+export const roles: Record<Career, { icon: typeof Database; desc: string }> = {
   java: {
     icon: Database,
     desc: "Design reliable services, model data and build APIs with Java and Spring Boot.",
@@ -39,6 +88,74 @@ export const roles = {
   full: {
     icon: Layers3,
     desc: "Connect a React interface to Java services and a relational database.",
+  },
+  dsa: {
+    icon: Cpu,
+    desc: "Master data structures, algorithms and complexity analysis for product interviews.",
+  },
+  sysdesign: {
+    icon: Network,
+    desc: "Architect scalable HLD/LLD systems with load balancers, caching and microservices.",
+  },
+  linux: {
+    icon: Terminal,
+    desc: "Automate Linux administration, shell scripting, permissions and server diagnostics.",
+  },
+  oops: {
+    icon: Boxes,
+    desc: "Apply SOLID principles, design patterns, SDLC practices and clean architecture.",
+  },
+  genai: {
+    icon: Sparkles,
+    desc: "Build LLM applications with RAG pipelines, LangChain, vector databases and agents.",
+  },
+  aiml: {
+    icon: BrainCircuit,
+    desc: "Train neural networks and predictive models with Scikit-learn, TensorFlow and PyTorch.",
+  },
+  datascience: {
+    icon: BarChart3,
+    desc: "Analyze data with statistics, Python (Pandas, NumPy), ML and visualization.",
+  },
+  dataeng: {
+    icon: Workflow,
+    desc: "Build reliable ETL pipelines, Apache Spark jobs, Airflow DAGs and data warehouses.",
+  },
+  mlops: {
+    icon: Gauge,
+    desc: "Package, deploy, monitor and scale production ML models with CI/CD and drift checks.",
+  },
+  devops: {
+    icon: ServerCog,
+    desc: "Automate CI/CD (Jenkins, GitHub Actions), Docker, Kubernetes, Ansible and Terraform.",
+  },
+  cyber: {
+    icon: Shield,
+    desc: "Assess vulnerabilities, secure networks and APIs, and run SOC & ethical hacking checks.",
+  },
+  dbeng: {
+    icon: Database,
+    desc: "Optimize PostgreSQL, MySQL, Oracle PL/SQL, Redis caching and MongoDB schemas.",
+  },
+  mobile: {
+    icon: Smartphone,
+    desc: "Build cross-platform (Flutter, React Native) and native (Kotlin, Swift) mobile apps.",
+  },
+  qa: {
+    icon: FlaskConical,
+    desc: "Automate UI, API (Postman), Playwright/Selenium and ETL regression suites.",
+  },
+  uiux: {
+    icon: Palette,
+    desc: "Craft Figma wireframes, interactive prototypes and accessible design systems.",
+  },
+  web3: {
+    icon: Link2,
+    desc: "Write secure Solidity smart contracts, Ethereum dApps and distributed protocols.",
+  },
+  iot: {
+    icon: Radio,
+    desc: "Connect embedded sensors, Raspberry Pi/Arduino nodes and edge-cloud pipelines.",
   },
 };
 export const levels = ["", "Beginner", "Intermediate", "Advanced"];
@@ -62,10 +179,14 @@ export function RoleSelect({
       value={career}
       onChange={(e) => change(e.target.value as Career)}
     >
-      {careerKeys.map((c) => (
-        <option key={c} value={c}>
-          {careers[c]}
-        </option>
+      {careerGroups.map((group) => (
+        <optgroup key={group.label} label={group.label}>
+          {group.keys.map((c) => (
+            <option key={c} value={c}>
+              {careers[c]}
+            </option>
+          ))}
+        </optgroup>
       ))}
     </select>
   );

@@ -11,6 +11,7 @@ import {
 import {
   skills,
   analyze,
+  coursesFor,
   questions,
   type Row,
   type Profile,
@@ -399,14 +400,19 @@ export function GapList({ p, limit }: { p: Profile; limit?: number }) {
                 <br />
                 Practice · {skill.exercise}
               </p>
-              <a
-                href={skill.resource}
-                className="link"
-                target="_blank"
-                rel="noreferrer"
-              >
-                Study {skill.name} <ArrowUpRight />
-              </a>
+              <div className="courseLinks">
+                {coursesFor(r.key).map((course) => (
+                  <a
+                    key={course.url}
+                    href={course.url}
+                    className="link"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {course.title} ({course.provider}) <ArrowUpRight />
+                  </a>
+                ))}
+              </div>
             </div>
           </details>
         );

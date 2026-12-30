@@ -84,7 +84,7 @@ test("demo role comparison, evidence, projects, progress, reassessment and reset
   await button(page, "Close").click();
   await page.locator(".radar g").last().focus();
   await page.keyboard.press("Enter");
-  await button(page, "Skill gaps").click();
+  await button(page, "All skills (10)").click();
   await page.locator(".gaplist summary").first().click();
   await expect(page.locator(".expanded").first()).toContainText(
     "Prerequisites",
@@ -225,9 +225,9 @@ for (const width of [320, 390, 768, 1024, 1440]) {
     await capture(page, "overview-" + width);
     for (const name of [
       "Compare",
-      "Skill gaps",
       "Roadmap",
       "Projects",
+      "Interview",
       "Profile and settings",
     ]) {
       await button(page, name).click();

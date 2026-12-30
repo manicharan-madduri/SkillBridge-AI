@@ -9,7 +9,14 @@ import {
   request,
   errorText,
 } from "../components/Common";
-import { blank, sample, type Profile, questions, skills } from "../lib/engine";
+import {
+  blank,
+  careers,
+  sample,
+  type Profile,
+  questions,
+  skills,
+} from "../lib/engine";
 const Studio = dynamic(() => import("../components/Studio"), {
   loading: () => <p className="load">Opening workspace…</p>,
 });
@@ -24,6 +31,7 @@ const pages = [
   "compare",
   "roadmap",
   "projects",
+  "interview",
   "profile",
   "gaps",
   "login",
@@ -39,7 +47,7 @@ function readLocal(mode: "guest" | "demo") {
     if (
       p &&
       typeof p.name === "string" &&
-      ["front", "full", "java"].includes(p.career) &&
+      Object.hasOwn(careers, p.career) &&
       Array.isArray(p.answers) &&
       Array.isArray(p.done) &&
       p.declared &&
@@ -115,6 +123,7 @@ export default function App() {
             ? "account"
             : "guest";
   let page: Page = pages.includes(path) ? (path as Page) : "home";
+  if (page === "gaps") page = "dashboard";
   if (slot === "account" && !email) page = "login";
   if (email && (page === "login" || page === "signup")) page = "dashboard";
   const p = profiles[mode];

@@ -184,6 +184,17 @@ button[aria-pressed="true"] {
 .resume p {
   font-size: 0.9rem;
 }
+.resumeStatus {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+.resumeStatus p {
+  margin: 0;
+}
 .resume .tags:empty {
   display: none;
 }
@@ -333,6 +344,7 @@ pre {
 }
 .heading select {
   width: auto;
+  max-width: 100%;
   margin: 0;
   padding: 12px 16px;
   min-height: 50px;
@@ -947,14 +959,18 @@ pre {
   }
   .heading .actions {
     width: 100%;
-    display: grid;
-    grid-template-columns: 1fr auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .heading select {
+    flex: 1 1 100%;
   }
   .heading select,
   .heading button {
-    padding: 0 10px;
+    padding: 0 12px;
     font-size: 0.82rem;
-    min-height: 45px;
+    min-height: 44px;
     min-width: 0;
   }
   .heading button svg {
@@ -1059,10 +1075,12 @@ pre {
 }
 @media (max-width: 390px) {
   .bar nav button {
-    font-size: 0.67rem;
+    font-size: 0.57rem;
+    padding-inline: 1px;
+    gap: 1px;
   }
-  .heading .actions {
-    grid-template-columns: 1fr;
+  .heading .actions button {
+    flex: 1 1 auto;
   }
   .bar:has(small) small {
     display: none;
@@ -1304,9 +1322,119 @@ button[aria-pressed="true"] {
     font-size: 1.35rem;
   }
   .bar nav button {
-    font-size: 0.7rem;
+    font-size: 0.62rem;
+    gap: 2px;
   }
   .studio .heading {
     gap: 18px;
+  }
+}
+.overviewTools {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin-top: 24px;
+}
+.toolCard {
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.toolCard .label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.toolCard h3 {
+  font-size: 1.28rem;
+}
+.toolCard p {
+  margin: 0 0 auto;
+  font-size: 0.9rem;
+}
+.toolActions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+@media (max-width: 960px) {
+  .overviewTools {
+    grid-template-columns: 1fr;
+  }
+}
+.courseLinks {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 8px;
+}
+.reportBtn {
+  min-height: 48px;
+  padding: 0 16px;
+}
+.jdBox {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+.interview {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.interviewBar {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 24px;
+  align-items: end;
+}
+.interviewControls {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.interviewPrompt h2 {
+  font-size: clamp(1.35rem, 2.3vw, 2rem);
+  line-height: 1.3;
+  margin: 10px 0 18px;
+}
+.interviewHistory {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.interviewHistory article p {
+  margin: 8px 0;
+}
+.interviewFeedback {
+  border-left: 2px solid var(--accent);
+  padding-left: 14px;
+  margin-top: 12px;
+}
+@media (max-width: 860px) {
+  .interviewBar {
+    grid-template-columns: 1fr;
+  }
+}
+@media print {
+  .bar,
+  .banner,
+  .heading .actions,
+  .coaching details,
+  .orbitToggle,
+  .sync {
+    display: none !important;
+  }
+  .workspace {
+    background: white;
+    padding-bottom: 0;
+  }
+  .panel {
+    box-shadow: none;
+    break-inside: avoid;
   }
 }

@@ -1,7 +1,14 @@
 import { questions, type Question } from "./questions";
-import { careers, paths, skills, extract, type Career } from "./skills";
+import {
+  careers,
+  coursesFor,
+  paths,
+  skills,
+  extract,
+  type Career,
+} from "./skills";
 
-export { questions, careers, skills, extract };
+export { questions, careers, coursesFor, paths, skills, extract };
 export type { Career, Question };
 
 export type Profile = {
@@ -110,7 +117,10 @@ export function update(
   return bound(posterior + (1 - posterior) * learn, prior);
 }
 
-function rowsFor(p: Profile, settings: Partial<ModelParameters> = {}): Row[] {
+function estimateSkills(
+  p: Profile,
+  settings: Partial<ModelParameters> = {},
+) {
   const estimates = new Map<string, { probability: number; count: number }>();
   for (const answer of p.answers) {
     const q = byId.get(answer.id);
@@ -134,7 +144,14 @@ function rowsFor(p: Profile, settings: Partial<ModelParameters> = {}): Row[] {
       count: (prev?.count ?? 0) + 1,
     });
   }
-  return Object.entries(paths[p.career])
+  return estimates;
+}
+
+function buildRows(
+  estimates: Map<string, { probability: number; count: number }>,
+  spec: Record<string, [number, number]>,
+): Row[] {
+  return Object.entries(spec)
     .map(([key, [weight, target]]) => {
       const estimate = estimates.get(key);
       return {
@@ -146,6 +163,10 @@ function rowsFor(p: Profile, settings: Partial<ModelParameters> = {}): Row[] {
       };
     })
     .sort((a, b) => deficit(b) - deficit(a));
+}
+
+function rowsFor(p: Profile, settings: Partial<ModelParameters> = {}): Row[] {
+  return buildRows(estimateSkills(p, settings), paths[p.career]);
 }
 
 function deficit(row: Row) {
@@ -277,6 +298,278 @@ const builds: Record<Career, [string, string, string[], string, string][]> = {
       "Two browsers claiming the same ticket yield a single owner. A reload preserves the decision.",
     ],
   ],
+  dsa: [
+    [
+      "Prerequisite schedule planner",
+      "Students pick advanced electives before checking prerequisite cycles.",
+      ["Java", "Python", "Topological Sort", "Hash Maps"],
+      "Model course edges as a directed graph, detect cycles, and emit a valid semester order.",
+      "Cyclic prerequisites return a clear conflict list. Valid DAGs sort in O(V + E) time.",
+    ],
+    [
+      "LRU campus cache",
+      "Repeated catalog lookups overload the database during registration rush.",
+      ["DSA", "HashMap", "Doubly Linked List"],
+      "Implement an O(1) capacity-bounded LRU cache with hit/miss metrics.",
+      "100k mixed get/put operations run in under 50ms and evict the oldest unused key.",
+    ],
+  ],
+  sysdesign: [
+    [
+      "Rate-limited URL shortener",
+      "Burst traffic slows redirects and lets duplicate aliases overwrite active links.",
+      ["REST APIs", "Redis", "PostgreSQL", "Load Balancer"],
+      "Design short-code generation, read-through Redis caching and atomic sliding-window rate limits.",
+      "Read hits serve from cache under 10ms. Excess bursts return 429 without dropping valid reads.",
+    ],
+    [
+      "Event notification fan-out",
+      "Synchronous email sends stall checkout requests when downstream providers slow down.",
+      ["Queues", "Microservices", "Idempotency Keys", "Redis"],
+      "Decouple producers from delivery workers with retries, dead-letter storage and deduplication.",
+      "Simulated downstream outages retry cleanly and duplicate triggers send exactly one alert.",
+    ],
+  ],
+  linux: [
+    [
+      "Log triage & alert CLI",
+      "On-call engineers spend too long grepping rotated nginx and app logs during outages.",
+      ["Bash", "Linux", "grep/awk", "systemd"],
+      "Build a strict-mode shell tool that summarizes 5xx endpoints and returns exit code 2 above threshold.",
+      "Handles filenames with spaces, runs under shellcheck cleanly, and triggers non-zero exits on spikes.",
+    ],
+    [
+      "Isolated service runner",
+      "Shared dev scripts leave orphan processes and loose file permissions behind.",
+      ["Linux", "systemd", "Docker", "SSH"],
+      "Package a service unit with least-privilege permissions, log rotation and health checks.",
+      "Non-root user owns runtime files and crashes restart automatically within 5 seconds.",
+    ],
+  ],
+  oops: [
+    [
+      "Extensible billing engine",
+      "Adding new discount rules requires editing nested if/else blocks across checkout.",
+      ["Java", "Design Patterns", "JUnit", "SOLID"],
+      "Refactor pricing rules into Strategy and Composite specifications with unit tests.",
+      "Adding a seasonal discount class passes all existing suites without modifying the calculator.",
+    ],
+    [
+      "Plugin workflow dispatcher",
+      "Notification channels are tightly coupled to core order services.",
+      ["OOP", "Factory Pattern", "Observer", "Git"],
+      "Separate domain events from channel adapters behind typed interfaces.",
+      "Mock channel doubles swap in via constructor injection and verify dispatch counts.",
+    ],
+  ],
+  genai: [
+    [
+      "Grounded handbook assistant",
+      "Generic chatbots invent policy answers instead of citing university guidelines.",
+      ["Python", "Gemini API", "Vector DB", "REST APIs"],
+      "Build a RAG endpoint that retrieves top-k handbook passages and returns schema-validated citations.",
+      "Out-of-scope prompts return an explicit 'not found' response and ignore injected instructions.",
+    ],
+    [
+      "Structured triage agent",
+      "Support tickets arrive as messy free text with missing priority tags.",
+      ["Python", "LLM", "JSON Schema", "MongoDB"],
+      "Extract validated categories, severity and suggested next steps with strict Zod/Pydantic checks.",
+      "Malformed model outputs are rejected safely and never overwrite ticket status.",
+    ],
+  ],
+  aiml: [
+    [
+      "Student dropout early-warning",
+      "Advisors spot at-risk students too late in the semester.",
+      ["Python", "Scikit-learn", "Pandas", "REST APIs"],
+      "Train a leak-free classification pipeline with calibrated probabilities and feature importance.",
+      "Cross-validation fits preprocessing inside each fold and beats majority-class baseline recall.",
+    ],
+    [
+      "Defect image classifier",
+      "Manual lab sample inspection slows down quality screening.",
+      ["PyTorch", "Python", "Evaluation Metrics"],
+      "Fine-tune a vision classifier and expose an inference endpoint with confidence thresholds.",
+      "Low-confidence predictions route to human review instead of guessing silently.",
+    ],
+  ],
+  datascience: [
+    [
+      "Cohort retention explorer",
+      "Course teams cannot tell which week causes the sharpest drop in student activity.",
+      ["Python", "Pandas", "SQL", "Matplotlib"],
+      "Join SQL activity logs, compute cohort retention curves and test statistical significance.",
+      "Reproducible notebook produces identical summary tables from synthetic seed data.",
+    ],
+    [
+      "Demand forecast model",
+      "Workshop seat demand swings wildly between exam weeks and holidays.",
+      ["Python", "Scikit-learn", "SQL"],
+      "Compare seasonal baselines against gradient-boosted regression on time-ordered splits.",
+      "Evaluates strictly on future holdout weeks with lower MAE than the naive baseline.",
+    ],
+  ],
+  dataeng: [
+    [
+      "Idempotent clickstream ETL",
+      "Retries duplicate daily analytics rows and skew dashboard totals.",
+      ["Python", "Apache Spark", "Airflow", "PostgreSQL"],
+      "Build a partitioned daily pipeline with schema validation and upsert/merge semantics.",
+      "Re-running yesterday's DAG twice yields identical row counts and zero duplicate event IDs.",
+    ],
+    [
+      "Warehouse star-schema loader",
+      "Reporting queries scan raw JSON blobs and time out during peak hours.",
+      ["SQL", "Python", "MongoDB", "Linux"],
+      "Transform nested JSON events into indexed fact and dimension tables.",
+      "Top five reporting queries drop below 150ms and null keys route to an explicit quarantine table.",
+    ],
+  ],
+  mlops: [
+    [
+      "Versioned inference service",
+      "Model updates break production responses with mismatched feature schemas.",
+      ["Python", "Docker", "MLflow", "GitHub Actions"],
+      "Package a version-pinned model container with readiness probes and schema checks.",
+      "Traffic waits until weights finish loading and invalid feature payloads return 400.",
+    ],
+    [
+      "Drift & latency monitor",
+      "Silent input distribution shifts degrade accuracy weeks after deployment.",
+      ["MLOps", "Docker", "CI/CD", "Linux"],
+      "Log prediction latency and feature summary stats to trigger alerts on distribution drift.",
+      "Injected out-of-distribution test batch triggers a drift alert within one evaluation window.",
+    ],
+  ],
+  devops: [
+    [
+      "Zero-downtime container rollout",
+      "Manual server deploys drop active user requests during restarts.",
+      ["Docker", "Kubernetes", "GitHub Actions", "Linux"],
+      "Author a multi-stage Dockerfile, readiness probes and an automated CI build-and-deploy pipeline.",
+      "Rolling update swaps pods with zero 5xx responses under continuous load.",
+    ],
+    [
+      "Reproducible Terraform stack",
+      "Staging and production cloud settings drift after ad-hoc dashboard edits.",
+      ["Terraform", "GitHub Actions", "Linux", "Security"],
+      "Define VPC, database and app resources as code with remote state locking and PR plan checks.",
+      "Pull requests comment exact infrastructure diffs and concurrent applies lock safely.",
+    ],
+  ],
+  cyber: [
+    [
+      "API security audit harness",
+      "Endpoints trust client-supplied IDs and lack brute-force rate limiting.",
+      ["OWASP", "Python", "Linux", "REST APIs"],
+      "Write automated security checks for IDOR, SQL injection, XSS headers and login throttling.",
+      "Cross-user access returns 403 and repeated failed logins trigger 429.",
+    ],
+    [
+      "Network triage & hardening",
+      "Exposed debug ports and weak TLS ciphers leave lab hosts vulnerable.",
+      ["Linux", "TCP/IP", "Firewall", "Python"],
+      "Audit listening sockets, enforce UFW rules, and parse SSH auth logs for brute-force IPs.",
+      "Only ports 80/443 remain reachable externally and repeated auth failures trigger alerts.",
+    ],
+  ],
+  dbeng: [
+    [
+      "Query tuning & index lab",
+      "Reporting endpoints stall on sequential scans as enrollment grows past 1M rows.",
+      ["PostgreSQL", "EXPLAIN ANALYZE", "Redis"],
+      "Profile slow joins with EXPLAIN ANALYZE, add composite indexes and cache hot aggregates in Redis.",
+      "P95 query latency drops by >80% and cache invalidates cleanly on new writes.",
+    ],
+    [
+      "Hybrid SQL + MongoDB ledger",
+      "User sessions expire unevenly while transactional orders need ACID guarantees.",
+      ["PostgreSQL", "MongoDB", "TTL Indexes", "Python"],
+      "Keep financial orders in PostgreSQL and store high-churn sessions with TTL indexes in MongoDB.",
+      "Concurrent order conflicts roll back atomically and expired sessions purge automatically.",
+    ],
+  ],
+  mobile: [
+    [
+      "Offline-first campus feed",
+      "Students lose draft notes and scroll state when Wi-Fi drops between buildings.",
+      ["React Native", "TypeScript", "REST APIs", "Testing"],
+      "Build a virtualized list-detail app with local persistence and optimistic retry queue.",
+      "Rapid double-taps send one idempotent request and offline drafts sync once online.",
+    ],
+    [
+      "Accessible mobile check-in",
+      "Small touch targets and missing screen-reader labels block quick event check-in.",
+      ["Flutter / React Native", "UI/UX", "TypeScript"],
+      "Create a responsive 320dp-friendly check-in flow with large targets and clear error states.",
+      "All interactive controls meet 44px minimum target size and announce validation errors.",
+    ],
+  ],
+  qa: [
+    [
+      "Full-stack E2E regression",
+      "Manual pre-release checks miss broken signup flows and mobile layout overflows.",
+      ["Playwright", "TypeScript", "REST APIs", "SQL"],
+      "Automate signup, reload persistence, API error recovery and 320px–1440px viewport checks.",
+      "Suite passes repeatedly with zero fixed sleeps and isolated synthetic test accounts.",
+    ],
+    [
+      "API & ETL contract gate",
+      "Backend schema tweaks break frontend consumers silently.",
+      ["Postman / Playwright", "SQL", "Git"],
+      "Validate status codes, strict JSON schemas and boundary row reconciliations in CI.",
+      "Removing a required field fails the contract suite immediately.",
+    ],
+  ],
+  uiux: [
+    [
+      "Accessible design token kit",
+      "Components drift in spacing, contrast and focus visibility across pages.",
+      ["Figma", "HTML", "CSS", "WCAG AA"],
+      "Define semantic color, type and spacing tokens and build interactive states in CSS.",
+      "All text/background pairs pass 4.5:1 contrast and keyboard focus remains clearly visible.",
+    ],
+    [
+      "Responsive dashboard audit",
+      "Dense data tables overflow horizontally on 320px phones.",
+      ["Figma", "HTML", "CSS Grid", "React"],
+      "Redesign multi-column cards to stack cleanly from 1440px down to 320px.",
+      "Every breakpoint preserves readability with zero horizontal scroll.",
+    ],
+  ],
+  web3: [
+    [
+      "Reentrancy-safe escrow",
+      "External payout callbacks let attackers withdraw funds twice before balances update.",
+      ["Solidity", "JavaScript", "Hardhat / Foundry", "Security"],
+      "Implement checks-effects-interactions escrow with role checks and event logs.",
+      "Automated reentrancy exploit test reverts cleanly and balances stay conserved.",
+    ],
+    [
+      "Verifiable credential registry",
+      "Paper workshop certificates are slow to verify externally.",
+      ["Solidity", "EVM", "JavaScript", "Linux"],
+      "Store hashed credential proofs on-chain with issuer revocation and minimal gas footprint.",
+      "Revoked proofs verify false while valid hashes verify in a single read call.",
+    ],
+  ],
+  iot: [
+    [
+      "Buffered MQTT weather node",
+      "Campus sensors lose readings whenever gateway Wi-Fi drops briefly.",
+      ["Linux", "MQTT", "Python", "REST APIs"],
+      "Buffer timestamped readings locally and publish with QoS 1 + exponential backoff.",
+      "10-minute simulated disconnect drops zero readings and flushes in chronological order.",
+    ],
+    [
+      "Edge threshold watchdog",
+      "Streaming raw noise wastes bandwidth instead of flagging real anomalies locally.",
+      ["Python", "Linux", "TCP/IP", "MQTT"],
+      "Compute rolling averages on the edge node and emit alerts only on sustained threshold breaches.",
+      "Transient single-sample spikes do not page; sustained breaches trigger an alert within 5s.",
+    ],
+  ],
 };
 
 const practice: Record<string, string> = {
@@ -291,6 +584,25 @@ const practice: Record<string, string> = {
   sql: "Add database constraints and verify them using invalid inserts.",
   spring: "Separate controller and service logic and test a failure response.",
   testing: "Automate a successful flow and two boundary cases.",
+  python: "Use comprehensions and avoid mutable default arguments.",
+  dsa: "Verify time complexity on worst-case inputs and edge graphs.",
+  oops: "Extend behavior via interfaces without editing existing switch blocks.",
+  sysdesign: "Identify bottlenecks, caching TTLs and failure fallbacks.",
+  linux: "Guard scripts with strict mode and least-privilege file modes.",
+  os_dcn: "Trace socket states, lock ordering and request latencies end to end.",
+  ml: "Keep preprocessing inside cross-validation pipelines to prevent leakage.",
+  genai: "Validate structured outputs and isolate untrusted prompt text.",
+  dataeng: "Ensure partition backfills are idempotent on repeated runs.",
+  mlops: "Separate readiness from liveness probes and log input drift.",
+  docker: "Use multi-stage builds with non-root runtime users.",
+  cicd: "Gate merges on automated tests and preview Terraform plans first.",
+  security: "Enforce server-side ownership checks and parameterized queries.",
+  nosql: "Use TTL indexes for expiry and atomic increments for counters.",
+  mobile: "Use virtualized lists and idempotency keys on rapid taps.",
+  qa_auto: "Use accessible role/label locators and synthetic boundary fixtures.",
+  uiux: "Verify WCAG AA contrast and zero overflow at 320px.",
+  solidity: "Follow checks-effects-interactions and test exploit reverts.",
+  iot: "Buffer offline readings locally and reconnect with backoff.",
 };
 
 function projectsFor(career: Career, rows: Row[]): Project[] {
@@ -329,5 +641,46 @@ export function analyze(p: Profile, settings: Partial<ModelParameters> = {}) {
     coverage,
     ...roadmap(rows, p),
     projects: projectsFor(p.career, rows),
+  };
+}
+
+export function analyzeJob(
+  p: Profile,
+  requiredKeys: string[],
+  title = "Target Job Description",
+  settings: Partial<ModelParameters> = {},
+) {
+  const keys = [...new Set(requiredKeys)].filter((k) =>
+    Object.hasOwn(skills, k),
+  );
+  if (!keys.length) {
+    return {
+      title,
+      rows: [] as Row[],
+      readiness: 0,
+      coverage: 0,
+      plan: [] as Step[],
+      hours: 0,
+    };
+  }
+  const base = Math.floor(100 / keys.length);
+  const extra = 100 % keys.length;
+  const spec: Record<string, [number, number]> = {};
+  keys.forEach((key, index) => {
+    spec[key] = [base + (index < extra ? 1 : 0), index < 3 ? 80 : 75];
+  });
+  const rows = buildRows(estimateSkills(p, settings), spec);
+  const readiness = Math.round(
+    rows.reduce((sum, row) => sum + row.weight - deficit(row), 0),
+  );
+  const coverage = Math.round(
+    (100 * rows.filter((r) => r.count).length) / rows.length,
+  );
+  return {
+    title,
+    rows,
+    readiness,
+    coverage,
+    ...roadmap(rows, p),
   };
 }

@@ -2,8 +2,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   analyze,
+  analyzeJob,
   blank,
   careers,
+  coursesFor,
   defaults,
   extract,
   nextQuestion,
@@ -14,6 +16,7 @@ import {
   type Profile,
   type Career,
 } from "../lib/engine";
+import { buildReadinessReportHtml } from "../lib/report";
 
 const roles = Object.keys(careers) as Career[];
 function answer(p: Profile, id: string, ok: boolean) {
@@ -210,4 +213,29 @@ test("local extraction respects boundaries and treats all input as text", () => 
     "spring",
     "testing",
   ]);
+});
+
+test("analyzeJob weights required skills to 100 and reuses BKT evidence", () => {
+  const p = sample();
+  const jd = analyzeJob(p, ["react", "api", "spring", "docker", "unknown_key"], "Platform Role");
+  assert.equal(jd.title, "Platform Role");
+  assert.equal(jd.rows.reduce((sum, r) => sum + r.weight, 0), 100);
+  assert.equal(jd.rows.length, 4);
+  assert.equal(jd.coverage, 50);
+  assert.ok(jd.readiness > 0 && jd.readiness <= 100);
+  assert.equal(analyzeJob(p, []).rows.length, 0);
+});
+
+test("coursesFor and buildReadinessReportHtml provide safe resource links and report output", () => {
+  for (const key of Object.keys(skills)) {
+    const links = coursesFor(key);
+    assert.ok(links.length >= 1);
+    for (const link of links) {
+      assert.equal(new URL(link.url).protocol, "https:");
+    }
+  }
+  const html = buildReadinessReportHtml({ ...sample(), name: "Aria <script>" });
+  assert.ok(html.includes("Aria &lt;script&gt;"));
+  assert.ok(!html.includes("<script>"));
+  assert.ok(html.includes("Career Readiness Report") || html.includes("CAREER READINESS REPORT"));
 });
