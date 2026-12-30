@@ -49,7 +49,10 @@ export const signupInput = loginInput.extend({
 });
 export const accountInput = z.strictObject({ profile: profileInput });
 export const aiInput = z.union([
-  accountInput,
+  z.strictObject({
+    profile: profileInput,
+    skill: skill.optional(),
+  }),
   z.strictObject({ text: z.string().trim().min(1).max(8000) }),
 ]);
 export const extracted = z.strictObject({

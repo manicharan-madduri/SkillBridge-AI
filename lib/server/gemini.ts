@@ -62,13 +62,37 @@ function prepare(input: z.infer<typeof aiInput>) {
   }
   const p = input.profile;
   const result = analyze(p);
+  const focus = input.skill;
+  const focusRow = focus ? result.rows.find((row) => row.key === focus) : null;
+  const focusInstruction = focus
+    ? coach +
+      " Focus the analysis, priorities, schedule, exercises, capstone project and acceptance criteria specifically on the selected skill (" +
+      skills[focus].name +
+      ") and its prerequisites within this career."
+    : coach;
   return {
-    instruction: coach,
+    instruction: focusInstruction,
     schema: guidanceSchema,
     data: {
       career: careers[p.career],
       hoursPerWeek: p.hours,
       selfReportedOutOfThree: p.declared,
+      ...(focus
+        ? {
+            focusSkill: {
+              key: focus,
+              name: skills[focus].name,
+              objective: skills[focus].objective,
+              prerequisites: skills[focus].prereqs,
+              evidenceCount: focusRow?.count ?? 0,
+              gap:
+                focusRow == null || focusRow.score === null
+                  ? "unassessed"
+                  : Math.max(0, focusRow.target - focusRow.score),
+              practised: p.done.includes(focus),
+            },
+          }
+        : {}),
       competencies: result.rows.map((row) => ({
         key: row.key,
         name: skills[row.key].name,

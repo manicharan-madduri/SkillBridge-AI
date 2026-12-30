@@ -423,7 +423,7 @@ type Guidance = {
   objectives: string[];
 };
 export function Coaching({ p, go, gemini }: Tools) {
-  const [ai, result] = useState<Guidance>(),
+  const [aiByKey, setAiByKey] = useState<Record<string, Guidance>>({}),
     [loading, wait] = useState(false),
     [error, report] = useState(""),
     [picked, setPicked] = useState("");
@@ -433,11 +433,27 @@ export function Coaching({ p, go, gemini }: Tools) {
       (picked && rows.some((r) => r.key === picked) ? picked : next?.key) ?? "",
     topic = focusKey ? skills[focusKey] : null;
   const gap = rows.find((r) => r.key === focusKey);
+  const cacheKey =
+    (focusKey || "all") +
+    ":" +
+    p.answers.length +
+    ":" +
+    p.done.join(",") +
+    ":" +
+    p.hours;
+  const ai = aiByKey[cacheKey];
+
   async function run() {
+    const targetCacheKey = cacheKey;
+    const targetSkill = focusKey;
     wait(true);
     report("");
     try {
-      result(await request("analyze", { profile: { ...p, name: "" } }));
+      const guidance = await request("analyze", {
+        profile: { ...p, name: "" },
+        ...(targetSkill ? { skill: targetSkill } : {}),
+      });
+      setAiByKey((prev) => ({ ...prev, [targetCacheKey]: guidance }));
     } catch (e) {
       report(errorText(e));
     } finally {
@@ -452,17 +468,23 @@ export function Coaching({ p, go, gemini }: Tools) {
       </div>
       <h3>
         {ai
-          ? "Your coaching notes"
+          ? topic
+            ? topic.name + " coaching notes"
+            : "Your coaching notes"
           : topic
             ? "Practice " + topic.name
             : "Check your progress"}
       </h3>
-      {!ai && rows.length > 0 && (
+      {rows.length > 0 && (
         <select
           className="coachPick"
           aria-label="Select skill to practice"
           value={focusKey}
-          onChange={(e) => setPicked(e.target.value)}
+          disabled={loading}
+          onChange={(e) => {
+            setPicked(e.target.value);
+            report("");
+          }}
         >
           {!focusKey && <option value="">Choose a skill to practice…</option>}
           {rows.map((r) => (
@@ -517,22 +539,45 @@ export function Coaching({ p, go, gemini }: Tools) {
             : "Take another assessment to see whether practice has changed your estimates."}
         </p>
       )}
-      <button className="link" onClick={() => go(next ? "roadmap" : "quiz")}>
-        {next ? "Open roadmap" : "Reassess skills"}
-        <ArrowRight />
-      </button>
+      <div className="coachActions">
+        <button className="link" onClick={() => go(next ? "roadmap" : "quiz")}>
+          {next ? "Open roadmap" : "Reassess skills"}
+          <ArrowRight />
+        </button>
+        {ai && (
+          <button
+            type="button"
+            className="link mutedLink"
+            onClick={() =>
+              setAiByKey((prev) => {
+                const copy = { ...prev };
+                delete copy[cacheKey];
+                return copy;
+              })
+            }
+          >
+            View local summary
+          </button>
+        )}
+      </div>
       {!ai && (
         <details>
           <summary>Optional Gemini coaching</summary>
           {gemini ? (
             <>
               <p>
-                This sends your target role, reported levels, assessment
-                summary, practice status and schedule to Google. Your name and
-                email stay out of the request. Advice cannot change your scores.
+                This sends your target role
+                {topic ? " (" + topic.name + " focus)" : ""}, reported levels,
+                assessment summary, practice status and schedule to Google. Your
+                name and email stay out of the request. Advice cannot change
+                your scores.
               </p>
               <button className="outline" onClick={run} disabled={loading}>
-                {loading ? "Generating…" : "Send to Gemini"}
+                {loading
+                  ? "Generating…"
+                  : topic
+                    ? "Ask Gemini about " + topic.name
+                    : "Send to Gemini"}
               </button>
               {error && (
                 <p role="status" className="notice">

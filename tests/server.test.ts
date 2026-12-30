@@ -114,6 +114,24 @@ test("Gemini HTTP adapter with a mock provider", async (t) => {
     },
   );
   await t.test(
+    "skill-focused guidance targets the selected skill without leaking identity",
+    async () => {
+      let requestBody = "";
+      const value = await generate(
+        { profile, skill: "spring" },
+        async (_, init) => {
+          requestBody = String(init?.body);
+          return mockAnswer(valid);
+        },
+      );
+      assert.deepEqual(value, valid);
+      assert.ok(requestBody.includes("focusSkill"));
+      assert.ok(requestBody.includes("Spring Boot"));
+      assert.ok(!requestBody.includes(profile.name));
+      assert.ok(!requestBody.includes("answers"));
+    },
+  );
+  await t.test(
     "resume returns only deduplicated recognized skill keys",
     async () => {
       const text = "Implemented SQL and Java.";
