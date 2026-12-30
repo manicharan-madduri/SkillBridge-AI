@@ -1,0 +1,689 @@
+.landing {
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 55% 630px at 76% 430px, #0c1740a6, transparent),
+    radial-gradient(ellipse 30% 540px at 31% 580px, #23125041, transparent),
+    #060a16;
+}
+.top {
+  position: relative;
+  z-index: 5;
+  border-bottom: 1px solid #ffffff0f;
+  background: #070b17c9;
+}
+.top > .wrap {
+  height: 86px;
+}
+.top nav,
+footer {
+  display: flex;
+  align-items: center;
+  font-size: 0.925rem;
+  gap: clamp(20px, 3vw, 56px);
+  color: #c3cadf;
+  font-weight: 550;
+}
+.top .actions {
+  gap: 28px;
+  font-size: 0.94rem;
+}
+.signup {
+  min-height: 43px;
+  font-size: 0.92rem;
+  padding: 0 19px;
+  background: #7667ff1a;
+  border-color: #7667ff9c;
+}
+.hamb {
+  display: none;
+}
+.hero {
+  display: flex;
+  align-items: center;
+  position: relative;
+  min-height: clamp(620px, 48vw, 765px);
+}
+.pitch {
+  z-index: 1;
+  pointer-events: none;
+  position: relative;
+  padding: 72px 0 76px;
+  animation: rise 0.75s;
+}
+.pitch > * {
+  pointer-events: auto;
+  width: fit-content;
+}
+.pitch h1 {
+  font-size: clamp(48px, 4.93vw, 79px);
+  line-height: 1.105;
+  letter-spacing: -0.062em;
+  font-weight: 780;
+  margin: 25px 0 23px;
+}
+.pitch h1 span,
+.outro h2 {
+  color: transparent;
+  background: linear-gradient(
+    94deg,
+    #9882ff 3%,
+    #8378ff 33%,
+    #66a8ff 66%,
+    #49dff8
+  );
+  background-clip: text;
+}
+.eyebrow {
+  color: #b1a3ff;
+  font-size: 0.73rem;
+  letter-spacing: 0.14em;
+  font-weight: 750;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.eyebrow svg {
+  fill: #9e88ff55;
+}
+.pitch p {
+  font-size: clamp(1rem, 1.29vw, 1.21rem);
+  letter-spacing: -0.008em;
+  color: #b3bed5;
+  max-width: 27em;
+  line-height: 1.65;
+  margin-bottom: 32px;
+}
+.pitch .actions button {
+  height: 56px;
+  padding: 0 25px;
+  font-size: 1rem;
+}
+.pitch .primary {
+  gap: 16px;
+}
+.pitch .outline svg {
+  width: 16px;
+}
+.note {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #929fba;
+  margin-top: 20px;
+  font-size: 0.83rem;
+  font-weight: 550;
+}
+.stage {
+  position: absolute;
+  pointer-events: none;
+  right: -8%;
+  top: 50%;
+  margin-top: -27.3%;
+  width: 68%;
+  aspect-ratio: 960/770;
+  transform-style: preserve-3d;
+  transition: transform 0.65s ease-out;
+  animation: rise 1s;
+}
+.stage canvas,
+.leaders {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.stage canvas {
+  mask-image:
+    linear-gradient(
+      to bottom,
+      transparent,
+      #000 12%,
+      #000 80%,
+      transparent 99%
+    ),
+    linear-gradient(to right, transparent 2%, black 23%, black 95%, transparent);
+  mask-composite: intersect;
+}
+.node,
+.destination {
+  position: absolute;
+  pointer-events: auto;
+  transform: translate(-50%, -50%) translateZ(16px);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, #203256, #0a1125 73%);
+  box-shadow:
+    0 0 0 5px #09112a8c,
+    0 0 0 6px color-mix(in srgb, var(--tint) 24%, transparent),
+    inset 0 0 13px color-mix(in srgb, var(--tint) 23%, transparent),
+    0 0 32px color-mix(in srgb, var(--tint) 40%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tint) 78%, white);
+  width: 6.65%;
+  aspect-ratio: 1;
+  color: var(--tint);
+  animation: drift 6s infinite ease-in-out;
+}
+.node.n1 {
+  width: 7.65%;
+  animation-delay: -3s;
+}
+.node.n2,
+.node.n4 {
+  width: 5.8%;
+  animation-delay: -4s;
+}
+.node.n3 {
+  width: 5.6%;
+  animation-delay: -2s;
+}
+.node svg {
+  width: 53%;
+  height: 53%;
+  stroke-width: 1.7;
+}
+.node.n1 svg {
+  width: 64%;
+  height: 64%;
+  stroke-width: 1.25;
+}
+.lang {
+  background: var(--tint);
+  color: #17182a;
+  border-radius: 3px;
+  width: 51%;
+  height: 51%;
+  font: bold clamp(13px, 1.37vw, 22px) Arial;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 2px;
+}
+.node span {
+  position: absolute;
+  top: calc(100% + 12px);
+  font: 600 0.8rem var(--display);
+  color: #e0eaff;
+  text-shadow: 0 2px 5px #000;
+  white-space: nowrap;
+  background: #070c1cd9;
+  border-radius: 6px;
+  padding: 3px 7px;
+}
+.node:hover:not(:disabled),
+.node:focus-visible,
+.node:active:not(:disabled) {
+  color: var(--tint);
+  transform: translate(-50%, -50%) translateZ(30px) scale(1.14);
+  animation-play-state: paused;
+}
+.destination {
+  left: 80%;
+  top: 17%;
+  border-radius: 30px;
+  padding: 10px 14px;
+  width: auto;
+  aspect-ratio: auto;
+  --tint: #38d9fc;
+  animation: none;
+  border-color: #3bd9ff66;
+  color: #d5f8ff;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: clamp(0.7rem, 0.94vw, 0.88rem);
+  white-space: nowrap;
+  font-weight: 650;
+  background: #0a182e;
+  box-shadow: 0 0 35px #239ad734;
+}
+.destination svg:first-child {
+  color: var(--cyan);
+}
+.destination select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  margin: 0;
+}
+.destination:focus-within {
+  outline: 2px solid var(--cyan);
+}
+.destination:after {
+  content: "";
+  position: absolute;
+  height: clamp(45px, 5vw, 85px);
+  border-right: 1px dashed #63d6ff91;
+  top: 100%;
+  left: 98%;
+  transform: rotate(-43deg);
+  transform-origin: top left;
+}
+@keyframes drift {
+  50% {
+    translate: 0 -5px;
+  }
+}
+.strip {
+  position: relative;
+  display: flex;
+  border-block: 1px solid var(--line);
+  padding: 34px 0;
+}
+.strip button {
+  text-align: left;
+  flex: 1;
+  justify-content: center;
+  gap: 19px;
+}
+.strip button + button {
+  border-left: 1px solid var(--line);
+}
+.strip button > svg:first-child {
+  width: 34px;
+  height: 34px;
+  color: #a292ff;
+  stroke-width: 1.55;
+}
+.strip button:nth-child(2) > svg:first-child {
+  color: #61caff;
+}
+.strip button:nth-child(3) > svg:first-child {
+  color: #52d9d6;
+}
+.strip button > svg:last-child {
+  color: #74809f;
+}
+.strip strong {
+  font-size: 1.03rem;
+  letter-spacing: -0.02em;
+}
+.strip small {
+  display: block;
+  font-size: 0.84rem;
+  margin-top: 5px;
+}
+.block {
+  padding: 110px 0;
+  border-bottom: 1px solid var(--line);
+}
+.block p {
+  max-width: 460px;
+}
+.fold {
+  padding: 22px 0;
+  border-bottom: 1px solid var(--line);
+}
+.fold > button,
+.paths > div:first-child button {
+  display: flex;
+  width: 100%;
+  justify-content: flex-start;
+  gap: 18px;
+  font-size: 1.1rem;
+  text-align: left;
+}
+.fold > button svg,
+.paths button svg:last-child {
+  margin-left: auto;
+}
+.fold.active > button svg {
+  transform: rotate(180deg);
+}
+.fold > div {
+  margin-left: 40px;
+  animation: rise 0.4s;
+}
+.paths {
+  margin-top: 42px;
+  align-items: center;
+  background:
+    radial-gradient(ellipse at 15% 0, #261e566b, transparent 60%), #0e1427;
+}
+.paths > div:first-child button {
+  padding: 25px 16px;
+  border-bottom: 1px solid #353d57;
+}
+.paths button[aria-pressed="true"] {
+  color: #b7aaff;
+  background: #7768ff14;
+}
+.paths > div:last-child {
+  animation: rise 0.35s;
+}
+.outro {
+  text-align: center;
+  padding: 96px 0;
+  background: radial-gradient(ellipse at 50% 95%, #6551ff25, transparent 70%);
+}
+footer.flex {
+  padding: 34px 0;
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+@media (max-width: 1150px) {
+  .stage {
+    right: -9%;
+  }
+  .pitch p {
+    max-width: 26em;
+  }
+  .pitch .actions button {
+    padding: 0 18px;
+    font-size: 0.92rem;
+  }
+  .strip button {
+    gap: 12px;
+  }
+  .strip button > svg:last-child {
+    display: none;
+  }
+  .hero {
+    min-height: 566px;
+  }
+  .pitch {
+    padding: 58px 0;
+  }
+  .node span {
+    font-size: 0.69rem;
+  }
+}
+@media (max-width: 960px) {
+  .top nav {
+    display: none;
+  }
+  .top nav.open {
+    position: absolute;
+    display: flex;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    padding: 30px;
+    background: var(--panel);
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .hamb {
+    display: flex;
+  }
+  .top .actions {
+    gap: 16px;
+  }
+  .pitch h1 {
+    font-size: 4.95vw;
+  }
+  .pitch p {
+    max-width: 40vw;
+    font-size: 0.95rem;
+  }
+  .pitch .actions button {
+    font-size: 0.82rem;
+    padding: 0 13px;
+    min-height: 48px;
+    height: 48px;
+    gap: 7px;
+  }
+  .strip button > svg:first-child {
+    width: 25px;
+  }
+  .strip strong {
+    font-size: 0.9rem;
+  }
+  .strip small {
+    display: none;
+  }
+  .node span {
+    display: none;
+  }
+  .destination {
+    top: 12%;
+    left: 76%;
+  }
+  .stage {
+    width: 66%;
+  }
+  .pitch .note {
+    margin-top: 13px;
+  }
+}
+@media (max-width: 780px) {
+  .top > .wrap {
+    height: 70px;
+  }
+  .top .actions {
+    gap: 13px;
+    font-size: 0.84rem;
+  }
+  .signup {
+    min-height: 38px;
+    padding: 0 12px;
+    font-size: 0.83rem;
+  }
+  .hero {
+    display: block;
+    min-height: 0;
+  }
+  .pitch {
+    padding: 56px 0 0;
+    text-align: center;
+  }
+  .pitch > * {
+    margin-inline: auto;
+  }
+  .pitch h1 {
+    font-size: clamp(31px, 8.55vw, 56px);
+    margin: 20px auto;
+  }
+  .pitch p {
+    max-width: 30em;
+    font-size: 1rem;
+    margin-bottom: 23px;
+  }
+  .pitch .actions {
+    justify-content: center;
+  }
+  .pitch .actions button {
+    padding: 0 16px;
+    font-size: 0.87rem;
+  }
+  .stage {
+    position: relative;
+    top: auto;
+    right: auto;
+    width: min(122%, 740px);
+    margin: -1% 0 -4%;
+    left: 50%;
+    translate: -50% 0;
+  }
+  .destination {
+    font-size: 0.68rem;
+    padding: 7px 10px;
+    left: 73%;
+    top: 12%;
+  }
+  .destination:after {
+    display: none;
+  }
+  .node {
+    min-width: 34px;
+  }
+  .lang {
+    font-size: 11px;
+  }
+  .strip {
+    flex-direction: column;
+    padding: 13px 0;
+  }
+  .strip button {
+    justify-content: flex-start;
+    padding: 16px 6px;
+    gap: 20px;
+  }
+  .strip button + button {
+    border: 0;
+  }
+  .strip small {
+    display: block;
+  }
+  .strip button > svg:last-child {
+    display: block;
+    margin-left: auto;
+  }
+  .block {
+    padding: 62px 0;
+  }
+  .eyebrow {
+    font-size: 0.64rem;
+  }
+  .paths > div:first-child button {
+    font-size: 0.98rem;
+    padding: 18px 5px;
+    gap: 10px;
+  }
+  .fold > button {
+    font-size: 1rem;
+  }
+  footer .logo {
+    width: 100%;
+  }
+  footer.flex {
+    justify-content: center;
+  }
+  .landing {
+    background:
+      radial-gradient(ellipse 90% 390px at 56% 625px, #101945, transparent),
+      #060a16;
+  }
+}
+@media (max-width: 460px) {
+  .pitch p {
+    font-size: 0.94rem;
+  }
+  .pitch .actions {
+    gap: 8px;
+  }
+  .pitch .actions button {
+    padding: 0 11px;
+    font-size: 0.78rem;
+  }
+  .signup svg {
+    display: none;
+  }
+  .top .actions {
+    gap: 10px;
+  }
+  .stage {
+    margin-top: 3%;
+  }
+  .note {
+    font-size: 0.76rem;
+  }
+  .destination {
+    font-size: 0.59rem;
+    gap: 4px;
+    left: 72%;
+    top: 10%;
+  }
+  .logo {
+    font-size: 1.12rem;
+  }
+  .logo svg {
+    width: 27px;
+  }
+  .top .outline {
+    font-size: 0.8rem;
+    padding: 0 9px;
+    min-height: 38px;
+  }
+  .node.n4 {
+    left: 39% !important;
+  }
+}
+@media (max-width: 375px) {
+  .pitch .actions button {
+    width: 100%;
+    font-size: 0.9rem;
+  }
+  .top .login {
+    font-size: 0.76rem;
+  }
+  .top .actions {
+    gap: 7px;
+  }
+  .top .signup {
+    padding: 0 8px;
+  }
+  .top .logo {
+    font-size: 1rem;
+  }
+}
+.destination {
+  top: 10%;
+  left: 77%;
+}
+.destination:after {
+  display: none;
+}
+.stage canvas {
+  mask-image:
+    linear-gradient(
+      to bottom,
+      transparent,
+      #000 12%,
+      #000 78%,
+      transparent 98%
+    ),
+    linear-gradient(to right, transparent 2%, black 23%, black 95%, transparent);
+  mask-composite: intersect;
+}
+.stage .node {
+  animation-duration: 7.5s;
+}
+.pitch h1 {
+  letter-spacing: -0.055em;
+}
+.pitch .note button {
+  font-size: 0.875rem;
+}
+.stage canvas:nth-child(2) {
+  transform: translateZ(7px);
+}
+.node:before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+}
+@media (max-width: 1150px) {
+  .destination {
+    left: 74%;
+    top: 8%;
+  }
+}
+@media (max-width: 960px) {
+  .destination {
+    left: 72%;
+  }
+}
+@media (max-width: 780px) {
+  .destination {
+    left: 71%;
+    top: 9%;
+  }
+  .stage {
+    margin-top: 3%;
+  }
+}
+@media (max-width: 375px) {
+  .destination {
+    top: 6%;
+    left: 68%;
+  }
+  .stage {
+    margin-top: 6%;
+  }
+  .pitch h1 {
+    font-size: 9vw;
+  }
+}
