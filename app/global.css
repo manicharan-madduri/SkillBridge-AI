@@ -2,20 +2,21 @@
   box-sizing: border-box;
 }
 html {
-  color-scheme: dark;
-  --bg: #070b17;
-  --panel: #0f162a;
-  --muted: #a9b4ce;
-  --line: #222c45;
-  --violet: #a996ff;
-  --cyan: #60ddfc;
-  --green: #51e2ae;
-  --gold: #ffca7b;
+  color-scheme: light;
+  --bg: #f4f0e6;
+  --stone: #a8a398;
+  --ink: #171714;
+  --accent: #c74616;
+  --panel: #fffdf7;
+  --line: #cbc4b6;
+  --muted: #5f5a51;
+  --green: #485c38;
+  --gold: #ac3a11;
   --font: "Manrope Variable", Arial, sans-serif;
-  --display: "Space Grotesk Variable", var(--font);
+  --display: "Times New Roman", Times, serif;
   background: var(--bg);
   font: 16px var(--font);
-  color: #f4f7ff;
+  color: var(--ink);
 }
 body,
 h1,
@@ -63,13 +64,13 @@ button:disabled {
 }
 button:hover:not(:disabled),
 a:hover {
-  color: #bfb5ff;
+  color: #433e35;
 }
 button:active:not(:disabled) {
   transform: scale(0.98);
 }
 :focus-visible {
-  outline: 3px solid var(--cyan);
+  outline: 3px solid var(--ink);
   outline-offset: 4px;
 }
 svg {
@@ -116,7 +117,7 @@ small {
 }
 em {
   font-style: normal;
-  color: var(--violet);
+  color: var(--accent);
 }
 label {
   display: block;
@@ -129,10 +130,10 @@ select {
   display: block;
   width: 100%;
   margin-top: 8px;
-  background: #090f20;
+  background: #fffdf7;
   padding: 13px 15px;
-  border: 1px solid #33405d;
-  border-radius: 10px;
+  border: 1px solid #c9c1b3;
+  border-radius: 3px;
   font-size: 0.94rem;
   line-height: 1.5;
 }
@@ -140,11 +141,11 @@ select {
   cursor: pointer;
 }
 option {
-  background: #10172c;
+  background: #fffdf7;
   color: white;
 }
 input[type="checkbox"] {
-  accent-color: #8473ff;
+  accent-color: #b13c12;
   width: 18px;
   height: 18px;
   margin: 0;
@@ -163,17 +164,17 @@ summary {
   font-weight: 650;
 }
 dialog {
-  background: #10172a;
+  background: #fffdf7;
   padding: 0;
-  border: 1px solid #374360;
-  border-radius: 20px;
+  border: 1px solid #c9c1b3;
+  border-radius: 3px;
   width: min(540px, 92%);
   color: inherit;
   animation: rise 0.35s;
 }
 dialog::backdrop {
-  background: #030615ce;
-  backdrop-filter: blur(5px);
+  background: #fffdf7;
+  backdrop-filter: none;
 }
 .dialogInner {
   padding: 44px 32px 32px;
@@ -210,7 +211,7 @@ dialog::backdrop {
 }
 .logo span {
   margin-left: 5px;
-  color: #9a88ff;
+  color: #b13c12;
 }
 .logo svg {
   margin-right: 9px;
@@ -221,15 +222,13 @@ dialog::backdrop {
   font-size: 0.96rem;
   min-height: 52px;
   padding: 0 23px;
-  border-radius: 11px;
+  border-radius: 3px;
   font-weight: 700;
   letter-spacing: -0.014em;
 }
 .primary {
-  background: linear-gradient(110deg, #6952ee, #8166ff);
-  box-shadow:
-    0 5px 30px #6a51ff3d,
-    inset 0 1px 1px #ffffff45;
+  background: var(--panel);
+  box-shadow: none;
   color: white;
 }
 .primary:hover:not(:disabled),
@@ -237,8 +236,8 @@ dialog::backdrop {
 .outline:hover:not(:disabled) {
   transform: translateY(-2px);
   color: white;
-  border-color: #998aff;
-  box-shadow: 0 6px 32px #685fff42;
+  border-color: #b13c12;
+  box-shadow: none;
 }
 .primary svg,
 .outline svg,
@@ -248,11 +247,11 @@ dialog::backdrop {
 }
 .outline,
 .signup {
-  background: #10172acd;
-  border: 1px solid #34405a;
+  background: #fffdf7;
+  border: 1px solid #c9c1b3;
 }
 .link {
-  color: #b3a7ff;
+  color: #b13c12;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -260,7 +259,7 @@ dialog::backdrop {
   font-weight: 700;
 }
 .label {
-  color: #af9fff;
+  color: #b13c12;
   font-size: 0.73rem;
   font-weight: 750;
   letter-spacing: 0.14em;
@@ -269,9 +268,9 @@ dialog::backdrop {
 }
 .panel {
   border: 1px solid var(--line);
-  border-radius: 20px;
+  border-radius: 3px;
   padding: clamp(20px, 3.3vw, 48px);
-  background: linear-gradient(125deg, #121a31cc, #0c1222cc);
+  background: var(--panel);
 }
 .split {
   display: grid;
@@ -285,26 +284,26 @@ dialog::backdrop {
   margin: 16px 0 24px;
 }
 .tags > * {
-  border: 1px solid #313b58;
-  background: #151f38;
+  border: 1px solid #c9c1b3;
+  background: #fffdf7;
   padding: 7px 11px;
-  border-radius: 7px;
-  color: #d5dff7;
+  border-radius: 3px;
+  color: #433e35;
   font-size: 0.84rem;
 }
 .error {
-  color: #ffa18c;
+  color: #433e35;
 }
 .notice {
   padding: 12px 16px;
-  background: #211e41;
-  border-radius: 10px;
-  color: #d6ceff;
+  background: #fffdf7;
+  border-radius: 3px;
+  color: #433e35;
   font-size: 0.9rem;
   line-height: 1.6;
 }
 ::selection {
-  background: #645cee;
+  background: #b13c12;
   color: white;
 }
 @keyframes rise {
@@ -341,7 +340,7 @@ dialog::backdrop {
     gap: 10px;
   }
   .panel {
-    border-radius: 15px;
+    border-radius: 3px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -352,4 +351,89 @@ dialog::backdrop {
     transition: none !important;
     scroll-behavior: auto !important;
   }
+}
+h1,
+h2,
+h3,
+h4,
+.options strong,
+.paths h3 {
+  font-family: var(--display);
+  font-weight: 400;
+  letter-spacing: -0.05em;
+  line-height: 1.03;
+}
+h2 {
+  font-size: clamp(2.2rem, 4.6vw, 5rem);
+}
+h3 {
+  font-size: 1.8rem;
+}
+.logo {
+  font: 650 clamp(1.15rem, 1.8vw, 2rem) var(--font);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.logo span {
+  font-size: 0.64em;
+  letter-spacing: 0.13em;
+  color: var(--accent);
+  margin-left: 6px;
+}
+.primary,
+.signup,
+.outline {
+  border-radius: 60px;
+}
+.primary {
+  background: var(--accent);
+  color: white;
+}
+.signup {
+  background: var(--ink);
+  color: white;
+}
+.outline {
+  background: transparent;
+  border-color: var(--stone);
+}
+.primary:hover:not(:disabled),
+.outline:hover:not(:disabled) {
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.signup:hover:not(:disabled) {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.link,
+.label,
+.error {
+  color: #a63911;
+}
+.panel {
+  border-radius: 0;
+  box-shadow: 0 8px 30px #38281606;
+}
+option {
+  color: var(--ink);
+}
+dialog::backdrop {
+  background: #17171470;
+}
+::selection {
+  background: var(--accent);
+}
+.tags > * {
+  background: transparent;
+  border-radius: 40px;
+}
+.notice {
+  background: #eae4d7;
+}
+.primary svg {
+  transition: translate 0.3s;
+}
+.primary:hover svg {
+  translate: 3px;
 }

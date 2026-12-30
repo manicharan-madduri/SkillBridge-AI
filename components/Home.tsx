@@ -18,7 +18,6 @@ import {
   ScanLine,
   Atom,
   Coffee,
-  Sparkles,
   Layers,
   ShieldCheck,
 } from "lucide-react";
@@ -31,13 +30,12 @@ const nodes: Record<Career, string[]> = {
   java: ["java", "spring", "sql", "api", "git"],
 };
 const positions = [
-  [215, 320, 305, 492],
-  [523, 189, 536, 359],
-  [606, 512, 612, 400],
-  [804, 365, 729, 308],
-  [343, 632, 414, 498],
+  [15, 67],
+  [32, 54],
+  [55, 36],
+  [73, 24],
+  [88, 12],
 ];
-const colors = ["#ffdf57", "#5bebff", "#a59aff", "#51e4ff", "#ff795e"];
 function SymbolIcon({ k }: { k: string }) {
   if (k === "js" || k === "ts")
     return <b className="lang">{k.toUpperCase()}</b>;
@@ -117,9 +115,9 @@ export default function Home({ go, p, email, save, accounts }: Tools) {
       return;
     el.style.transform =
       "perspective(1100px) rotateY(" +
-      x * 5 +
+      x * 2 +
       "deg) rotateX(" +
-      -y * 4 +
+      -y * 2 +
       "deg) translate(" +
       x * 9 +
       "px," +
@@ -139,13 +137,11 @@ export default function Home({ go, p, email, save, accounts }: Tools) {
           onClick={(e) => {
             e.preventDefault();
             menu(false);
-            document
-              .getElementById(id)
-              ?.scrollIntoView({
-                behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
-                  ? "instant"
-                  : "smooth",
-              });
+            document.getElementById(id)?.scrollIntoView({
+              behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+                ? "instant"
+                : "smooth",
+            });
           }}
         >
           {title}
@@ -158,6 +154,11 @@ export default function Home({ go, p, email, save, accounts }: Tools) {
       <header className="top">
         <div className="wrap flex">
           <Logo home={() => go("home")} />
+          <div className="edition">
+            Intelligence for
+            <br />
+            career development
+          </div>
           <nav className={open ? "open" : ""}>{links}</nav>
           <div className="actions">
             {email ? (
@@ -204,19 +205,15 @@ export default function Home({ go, p, email, save, accounts }: Tools) {
           onPointerLeave={() => move(0, 0)}
         >
           <div className="pitch">
-            <div className="eyebrow">
-              <Sparkles size={16} /> AI-powered career intelligence
-            </div>
             <h1>
-              Discover your gaps.
+              Build <br />
+              <i>your</i>
               <br />
-              Prove your skills.
-              <br />
-              <span>Build your career.</span>
+              career.
             </h1>
             <p>
-              Find out what’s missing between your skills and your dream role.
-              Get an adaptive assessment and a personalized learning roadmap.
+              Discover your skill gaps with an adaptive assessment and a
+              personalized roadmap.
             </p>
             <div className="actions">
               <button className="primary" onClick={() => start()}>
@@ -247,19 +244,7 @@ export default function Home({ go, p, email, save, accounts }: Tools) {
             aria-label="Interactive 3D skill bridge. Choose a role or select a skill to explore its target."
           >
             <Bridge />
-            <svg viewBox="0 0 960 770" className="leaders" aria-hidden>
-              {positions.map(([x, y, a, b], i) => (
-                <g key={x} stroke={colors[i]}>
-                  <path
-                    d={"M" + x + " " + y + " L" + a + " " + b}
-                    strokeDasharray="3 5"
-                    strokeWidth="1.35"
-                    opacity=".79"
-                  />
-                  <circle cx={a} cy={b} r="3" fill="white" />
-                </g>
-              ))}
-            </svg>
+
             {nodes[career].map((k, i) => (
               <button
                 key={k}
@@ -268,9 +253,8 @@ export default function Home({ go, p, email, save, accounts }: Tools) {
                 onClick={() => show(k)}
                 style={
                   {
-                    left: positions[i][0] / 9.6 + "%",
-                    top: positions[i][1] / 7.7 + "%",
-                    "--tint": colors[i],
+                    left: positions[i][0] + "%",
+                    top: positions[i][1] + "%",
                   } as CSSProperties
                 }
               >
@@ -295,6 +279,24 @@ export default function Home({ go, p, email, save, accounts }: Tools) {
               </select>
             </div>
           </div>
+        </div>
+        <div className="wrap folio">
+          <div
+            className="window"
+            role="img"
+            aria-label="Sunlit stone arcade overlooking a bridge"
+          />
+          <button
+            onClick={() => document.getElementById("paths")?.scrollIntoView()}
+          >
+            <b>03</b>
+            <small>Career paths</small>
+          </button>
+          <button onClick={() => start()}>
+            <b>06</b>
+            <small>Questions</small>
+          </button>
+          <div className="detail" aria-hidden />
         </div>
         <div className="wrap strip">
           {steps.map(({ icon: Icon, title, short }, i) => (

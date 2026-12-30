@@ -51,27 +51,27 @@ export function Radar({ rows }: { rows: Row[] }) {
           <polygon
             key={v}
             fill="none"
-            stroke="#34405c"
+            stroke="#c7bead"
             points={poly(() => v)}
           />
         ))}
         {rows.map((r, i) => {
           const [x, y] = point(i, 100);
           return (
-            <path key={r.key} d={"M218 145 L" + x + " " + y} stroke="#34405c" />
+            <path key={r.key} d={"M218 145 L" + x + " " + y} stroke="#c7bead" />
           );
         })}
         <polygon
-          stroke="#9e8bff"
+          stroke="#171714"
           strokeWidth="2"
           strokeDasharray="5 4"
-          fill="#7966ff24"
+          fill="#a8a39824"
           points={poly((r) => r.target)}
         />
         <polygon
-          stroke="#52e1ff"
+          stroke="#c74616"
           strokeWidth="2.2"
-          fill="#42dfff25"
+          fill="#c7461630"
           points={poly((r) => r.score ?? 0)}
         />
         {rows.map((r, i) => {
@@ -104,7 +104,7 @@ export function Radar({ rows }: { rows: Row[] }) {
                 cx={cx}
                 cy={cy}
                 r={active === r ? 5 : 3.5}
-                fill={r.score === null ? "#adb5d2" : "#86edff"}
+                fill={r.score === null ? "#73685d" : "#c74616"}
               />
               <text
                 x={x}
@@ -112,7 +112,7 @@ export function Radar({ rows }: { rows: Row[] }) {
                 fontWeight="650"
                 fontSize="13"
                 textAnchor={x > 230 ? "start" : x < 206 ? "end" : "middle"}
-                fill={active === r ? "#6ee6ff" : "#c9d5ec"}
+                fill={active === r ? "#c74616" : "#171714"}
               >
                 {skills[r.key].name}
               </text>
@@ -142,19 +142,19 @@ export function Score({ p }: { p: Profile }) {
         <svg viewBox="0 0 200 200" aria-hidden>
           <defs>
             <linearGradient id="arc">
-              <stop stopColor="#7560ff" />
-              <stop offset="1" stopColor="#53e1ff" />
+              <stop stopColor="#c74616" />
+              <stop offset="1" stopColor="#c74616" />
             </linearGradient>
           </defs>
           <circle
             cx="100"
             cy="100"
             r="96"
-            stroke="#48587d"
+            stroke="#a8a398"
             strokeWidth="4"
             strokeDasharray="1.4 4.63"
           />
-          <circle cx="100" cy="100" r="82" strokeWidth="12" stroke="#202b49" />
+          <circle cx="100" cy="100" r="82" strokeWidth="12" stroke="#e9e4da" />
           <circle
             className="arc"
             pathLength={100}

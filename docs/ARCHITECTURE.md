@@ -7,7 +7,7 @@ Next.js App Router serves a statically rendered landing shell. React hydrates it
 | Area | Responsibilities |
 | --- | --- |
 | app/page.tsx | Session bootstrap, navigation, isolated profile state, ordered save queue and retry feedback |
-| components/Home.tsx and Bridge.tsx | Role-dependent skill exploration, projective geometry, labeled HTML actions and atmospheric rendering |
+| components/Home.tsx and Bridge.tsx | Role-dependent skill exploration, architectural imagery, labeled HTML actions and perspective transitions |
 | components/Setup.tsx | Registration, sign-in, skill extraction and review, preferences and adaptive assessment |
 | components/Insights.tsx and Studio.tsx | Readiness breakdown, evidence, radar, role comparison, learning plan, projects and coaching |
 | lib/skills.ts and questions.ts | Competency requirements, skill dependencies, resource URLs, local matching and question bank |
@@ -24,7 +24,7 @@ Guest data is local to one browser. Account saves are serialized within a tab an
 
 ## Graphics
 
-The bridge projects span distance, deck width and height into a perspective view. The scene includes two towers, trusses, sagging cables, a procedural water point field and skill-linked HTML markers. The expensive geometry is drawn once into a canvas. A separate transparent canvas updates traveling lights and rising points. The device pixel ratio is capped at 1.6 on desktop and 1.1 on small screens. The effects loop pauses offscreen, on hidden documents and for reduced motion. Pointer movement changes scene perspective through a layered CSS transform. Users can inspect the same objectives through the career selector and accessible buttons independently of rendering support.
+The editorial layout uses original WebP architectural artwork as the bridge surface, with a responsive Canvas rendering and a CSS image fallback. The scene and its HTML skill controls occupy separate depth planes. Pointer movement changes their CSS perspective. The bridge is a photographic composition with depth effects, not a navigable 3D mesh. A ResizeObserver keeps the canvas crop aligned and caps the pixel ratio at 1.6. Reduced motion disables perspective changes and scroll reveals. Career choices, targets and skill controls remain accessible independently of graphics support.
 
 ## GitHub and Vercel handoff
 

@@ -45,19 +45,6 @@ export const levels = ["", "Beginner", "Intermediate", "Advanced"];
 export function Logo({ home }: { home: () => void }) {
   return (
     <button className="logo" onClick={home} aria-label="SkillBridge AI home">
-      <svg width="40" height="40" viewBox="0 0 44 44" aria-hidden>
-        <defs>
-          <linearGradient id="a" x1="0" y1="1" x2="1" y2="0">
-            <stop stopColor="#7161ff" />
-            <stop offset=".52" stopColor="#a389ff" />
-            <stop offset="1" stopColor="#32ebff" />
-          </linearGradient>
-        </defs>
-        <path
-          fill="url(#a)"
-          d="M1 32 17 4h10L11 32zm12 7 19-33 11 19h-9l-2-4-10 18zM29 29h12l-5 9H24z"
-        />
-      </svg>
       SkillBridge<span>AI</span>
     </button>
   );

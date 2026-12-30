@@ -511,14 +511,12 @@ function Quiz({ p, save, go }: Tools) {
   function answer(i: number) {
     if (answered) return;
     requestAnimationFrame(() =>
-      document
-        .querySelector(".feedback")
-        ?.scrollIntoView({
-          block: "nearest",
-          behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
-            ? "instant"
-            : "smooth",
-        }),
+      document.querySelector(".feedback")?.scrollIntoView({
+        block: "nearest",
+        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "instant"
+          : "smooth",
+      }),
     );
     pick(i);
     save({

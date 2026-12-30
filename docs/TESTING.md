@@ -16,7 +16,7 @@ The optimized build ran at [127.0.0.1:3100](http://127.0.0.1:3100). The live sam
 | Unit tests | 18 passed, zero failures. Eleven local engine checks and seven server checks. |
 | HTTP and MongoDB | One integration suite passed with direct database inspection against both development and production servers. |
 | Playwright | Nine browser cases passed in headless desktop Chrome against the production server. The suite used a single worker. |
-| Rendering | Two Chrome runs passed. WebGL was available in the first and disabled in the second. Both rendered the procedural bridge and supported the React marker, dialog dismissal and demo radar. |
+| Rendering | Two Chrome runs passed. WebGL was available in the first and disabled in the second. Both rendered the architectural bridge and supported the React marker, dialog dismissal and demo radar. |
 
 ## What the checks covered
 
@@ -25,11 +25,11 @@ The optimized build ran at [127.0.0.1:3100](http://127.0.0.1:3100). The live sam
 - Used actual signup and login endpoints, duplicate email normalization, wrong passwords, session cookies, valid session restoration, signed-out requests, owner isolation, forged ownership rejection, profile save, logout and revocation. Queried MongoDB to compare the stored profile and the full recomputed snapshot, including answers, estimates, roadmap, projects and progress.
 - Completed six questions with correct, incorrect and unknown responses. Reviewed immediate explanations, saved guest progress through reload, imported it with explicit opt-in, logged in again and confirmed persistence. Tested Maya's sample separately, previewed and applied a role switch, checked off a task, reloaded, reassessed and reset the demo.
 - Exercised the skill map and modal by keyboard, Escape, the role picker, profile controls and main navigation. Checked horizontal overflow on landing, dashboard, comparison, skill gaps, roadmap, projects, settings and quiz at 320, 390, 768, 1024 and 1440 CSS pixels with reduced motion. The final browser suite treats console errors and uncaught page errors as failures.
-- Visually inspected desktop, tablet and mobile screenshots plus the authentication, assessment, roadmap and comparison views. Refined the bridge endpoint, button spacing and text separation. An independent pointer test identified continuous motion on a skill button. The animation now runs inside a stable target and both rendering checks passed after rebuilding.
+- Visually inspected desktop, tablet and mobile screenshots plus the authentication, assessment, roadmap and comparison views. The editorial redesign replaced the original procedural illustration with architectural imagery and retained pointer and keyboard access to the skill details.
 
 ## Performance observation
 
-The production rendering script sampled 90 requestAnimationFrame intervals after warmup at 1440 × 960 in each headless Chrome run. Both observed a 16.7 ms median and a 16.9 ms 95th percentile. Resource Timing reported 163,423 transferred bytes for resources whose names included .js at the landing-page sample. These are local browser scheduling observations. They do not measure GPU frame completion, guarantee 60 rendered frames per second or represent a network benchmark. The moving light layer deliberately uses a lower update rate.
+The production rendering script sampled 90 requestAnimationFrame intervals after warmup at 1440 × 960 in each headless Chrome run. Both observed a 16.7 ms median and a 16.9 ms 95th percentile. Resource Timing reported 161,019 transferred bytes for resources whose names included .js at the landing-page sample. These are local browser scheduling observations. They do not measure GPU frame completion, guarantee 60 rendered frames per second or represent a network benchmark.
 
 ## Open verification and limitations
 

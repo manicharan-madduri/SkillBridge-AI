@@ -84,4 +84,4 @@ node tests/rendering.mjs
 - [Database schema, session privacy, Gemini and API contracts](docs/SERVER.md)
 - [Test report and release limitations](docs/TESTING.md)
 
-The artwork uses a procedural projection in Canvas, original SVG paths, Lucide icons and locally bundled variable fonts from Fontsource. The desktop app runs without a WebGL requirement. No video, stock image or external font service is needed.
+Two original architectural images are bundled as local WebP assets. The bridge supports perspective motion, a career selector and keyboard-accessible markers. Manrope is bundled locally alongside system serif typography. No WebGL or external asset service is required.
