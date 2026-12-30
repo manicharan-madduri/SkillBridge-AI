@@ -71,7 +71,7 @@ test("landing, interactive bridge, navigation, keyboard and fallback", async ({
   await button(page, "Log in").click();
   await capture(page, "login");
   await button(page, "Continue as Guest").click();
-  await expect(page.locator("h1")).toContainText("Where");
+  await expect(page.locator("h1")).toContainText("Welcome");
 });
 test("demo role comparison, evidence, projects, progress, reassessment and reset", async ({
   page,

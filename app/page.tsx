@@ -158,7 +158,7 @@ export default function App() {
     identify(data.email);
     status("");
     warn("");
-    go(data.profile.answers.length ? "dashboard" : "career", "account");
+    go("dashboard", "account");
   }
   async function logout() {
     try {

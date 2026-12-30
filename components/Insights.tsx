@@ -1,9 +1,11 @@
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
   ChevronDown,
   CircleHelp,
+  Pause,
+  Play,
   Sparkles,
 } from "lucide-react";
 import {
@@ -27,95 +29,224 @@ const tone = (r: Row) =>
   r.score === null ? "muted" : r.score >= r.target ? "good" : "amber";
 const names = (keys: string[]) => keys.map((k) => skills[k].name).join(", ");
 export function Radar({ rows }: { rows: Row[] }) {
-  const [key, pick] = useState(rows[0].key),
-    active = rows.find((r) => r.key === key) || rows[0];
-  const point = (i: number, v: number) => [
-    218 + v * Math.sin((2 * Math.PI * i) / rows.length),
-    145 - v * Math.cos((2 * Math.PI * i) / rows.length),
-  ];
-  const poly = (value: (r: Row) => number) =>
-    rows.map((r, i) => point(i, value(r)).join(",")).join(" ");
+  const [key, pick] = useState(rows[0]?.key ?? ""),
+    [paused, setPaused] = useState(false);
+  if (!rows.length) return null;
+
+  const orbits = [...rows].reverse(),
+    active = rows.find((r) => r.key === key) || rows[0],
+    cx = 218,
+    cy = 160,
+    rMin = 38,
+    rMax = 120,
+    count = orbits.length;
+
   return (
-    <section className="radar">
-      <div className="flex">
+    <section className={"radar" + (paused ? " paused" : "")}>
+      <div className="flex radarHead">
         <h3>Skill map</h3>
-        <small>
-          <i /> Estimate <i /> Target
-        </small>
+        <div className="radarControls">
+          <small className="radarLegend">
+            <span className="dotGap" /> Gap
+            <span className="dotTarget" /> Target
+            <span className="dotMuted" /> Unassessed
+          </small>
+          <button
+            type="button"
+            className="orbitToggle"
+            aria-pressed={paused}
+            aria-label={
+              paused ? "Resume planetary rotation" : "Pause planetary rotation"
+            }
+            onClick={() => setPaused((v) => !v)}
+          >
+            {paused ? <Play size={12} /> : <Pause size={12} />}
+            <span>{paused ? "Play" : "Pause"}</span>
+          </button>
+        </div>
       </div>
       <svg
-        viewBox="0 0 436 290"
-        aria-label="Interactive radar. Select a skill to see the estimated knowledge and target."
+        viewBox="0 0 436 320"
+        aria-label="Interactive planetary skill map. Select an orbiting skill to see its estimated knowledge and target."
       >
-        {[25, 50, 75, 100].map((v) => (
-          <polygon
-            key={v}
-            fill="none"
-            stroke="#c7bead"
-            points={poly(() => v)}
-          />
-        ))}
-        {rows.map((r, i) => {
-          const [x, y] = point(i, 100);
+        <line
+          x1={cx}
+          y1={24}
+          x2={cx}
+          y2={296}
+          stroke="#ddd6c8"
+          strokeWidth="0.9"
+          strokeDasharray="2 4"
+        />
+        <line
+          x1={82}
+          y1={cy}
+          x2={354}
+          y2={cy}
+          stroke="#ddd6c8"
+          strokeWidth="0.9"
+          strokeDasharray="2 4"
+        />
+        {orbits.map((r, i) => {
+          const radius =
+              count === 1 ? 78 : rMin + (i * (rMax - rMin)) / (count - 1),
+            isActive = active.key === r.key;
           return (
-            <path key={r.key} d={"M218 145 L" + x + " " + y} stroke="#c7bead" />
+            <circle
+              key={"track-" + r.key}
+              className="orbitTrack"
+              cx={cx}
+              cy={cy}
+              r={radius}
+              fill="none"
+              stroke={isActive ? "#c74616" : "#d6cfc1"}
+              strokeWidth={isActive ? 1.4 : 0.95}
+              strokeDasharray={r.score === null ? "3 4" : undefined}
+              opacity={isActive ? 0.9 : 0.85}
+            />
           );
         })}
-        <polygon
-          stroke="#171714"
-          strokeWidth="2"
-          strokeDasharray="5 4"
-          fill="#a8a39824"
-          points={poly((r) => r.target)}
+        <circle
+          className="sunHalo"
+          cx={cx}
+          cy={cy}
+          r={21}
+          fill="#c7461614"
+          stroke="#c7461640"
+          strokeWidth="0.9"
         />
-        <polygon
-          stroke="#c74616"
-          strokeWidth="2.2"
-          fill="#c7461630"
-          points={poly((r) => r.score ?? 0)}
+        <circle cx={cx} cy={cy} r={10.5} fill="#c74616" />
+        <circle
+          cx={cx}
+          cy={cy}
+          r={6}
+          fill="none"
+          stroke="#fcf9f1"
+          strokeWidth="1.2"
         />
-        {rows.map((r, i) => {
-          const [x, y] = point(i, 122),
-            [cx, cy] = point(i, r.score ?? 0);
+        <circle cx={cx} cy={cy} r={2.3} fill="#171714" />
+        {orbits.map((r, i) => {
+          const radius =
+              count === 1 ? 78 : rMin + (i * (rMax - rMin)) / (count - 1),
+            startAngle = (i * 137.508 + 24) % 360,
+            duration = 18 + (i / Math.max(1, count - 1)) * 34,
+            isActive = active.key === r.key,
+            unassessed = r.score === null,
+            atTarget = r.score !== null && r.score >= r.target,
+            progress = unassessed
+              ? 0
+              : Math.min(100, Math.round(((r.score ?? 0) / r.target) * 100)),
+            planetR = 4.6 + Math.min(3.4, r.weight * 0.14),
+            fill = unassessed
+              ? "#f4f0e6"
+              : atTarget
+                ? "#485c38"
+                : "#c74616",
+            stroke = unassessed
+              ? "#73685d"
+              : atTarget
+                ? "#485c38"
+                : "#c74616",
+            spinStyle = {
+              "--orbit-duration": duration.toFixed(1) + "s",
+            } as CSSProperties;
+
           return (
             <g
-              role="button"
-              aria-label={
-                skills[r.key].name +
-                ", " +
-                display(r) +
-                ", target " +
-                r.target +
-                "%"
-              }
-              tabIndex={0}
               key={r.key}
-              onClick={() => pick(r.key)}
-              onFocus={() => pick(r.key)}
-              onMouseEnter={() => pick(r.key)}
-              onKeyDown={(e) => {
-                if (e.key === " " || e.key === "Enter") {
-                  e.preventDefault();
-                  pick(r.key);
-                }
-              }}
+              transform={
+                "translate(" +
+                cx +
+                " " +
+                cy +
+                ") rotate(" +
+                startAngle.toFixed(2) +
+                ")"
+              }
             >
-              <circle
-                cx={cx}
-                cy={cy}
-                r={active === r ? 5 : 3.5}
-                fill={r.score === null ? "#73685d" : "#c74616"}
-              />
-              <text
-                x={x}
-                y={y + 4}
-                fontWeight="650"
-                fontSize="13"
-                textAnchor={x > 230 ? "start" : x < 206 ? "end" : "middle"}
-                fill={active === r ? "#c74616" : "#171714"}
-              >
-                {skills[r.key].name}
-              </text>
+              <g className="orbitSpin" style={spinStyle}>
+                <g
+                  transform={
+                    "translate(0 " +
+                    -radius.toFixed(2) +
+                    ") rotate(" +
+                    (-startAngle).toFixed(2) +
+                    ")"
+                  }
+                >
+                  <g
+                    className={"planetNode" + (isActive ? " active" : "")}
+                    style={spinStyle}
+                    role="button"
+                    aria-label={
+                      skills[r.key].name +
+                      ", " +
+                      display(r) +
+                      ", target " +
+                      r.target +
+                      "%"
+                    }
+                    tabIndex={0}
+                    onClick={() => pick(r.key)}
+                    onFocus={() => pick(r.key)}
+                    onMouseEnter={() => pick(r.key)}
+                    onKeyDown={(e) => {
+                      if (e.key === " " || e.key === "Enter") {
+                        e.preventDefault();
+                        pick(r.key);
+                      }
+                    }}
+                  >
+                    <circle r={18} fill="transparent" />
+                    {isActive && (
+                      <circle
+                        className="planetHalo"
+                        r={planetR + 6.5}
+                        fill="none"
+                        stroke="#171714"
+                        strokeWidth="1.25"
+                        strokeDasharray="3 2.5"
+                      />
+                    )}
+                    <circle
+                      r={planetR + 3.2}
+                      fill="none"
+                      stroke="#ddd6c8"
+                      strokeWidth="1.8"
+                    />
+                    {!unassessed && progress > 0 && (
+                      <circle
+                        r={planetR + 3.2}
+                        fill="none"
+                        stroke={atTarget ? "#485c38" : "#c74616"}
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                        pathLength={100}
+                        strokeDasharray={progress + " 100"}
+                        transform="rotate(-90)"
+                      />
+                    )}
+                    <circle
+                      className="planetCore"
+                      r={planetR}
+                      fill={fill}
+                      stroke={stroke}
+                      strokeWidth={unassessed ? 1.6 : 0}
+                    />
+                    <text
+                      className="planetLabel"
+                      x={0}
+                      y={planetR + 15}
+                      fontWeight={isActive ? "750" : "650"}
+                      fontSize="11.5"
+                      textAnchor="middle"
+                      fill={isActive ? "#c74616" : "#171714"}
+                    >
+                      {skills[r.key].name}
+                    </text>
+                  </g>
+                </g>
+              </g>
             </g>
           );
         })}
@@ -123,7 +254,7 @@ export function Radar({ rows }: { rows: Row[] }) {
       <div className="radarText" aria-live="polite">
         {skills[active.key].name}{" "}
         <strong className={tone(active)}>{display(active)}</strong> · Target{" "}
-        {active.target}%
+        {active.target}% · Weight {active.weight}%
       </div>
     </section>
   );
@@ -294,11 +425,14 @@ type Guidance = {
 export function Coaching({ p, go, gemini }: Tools) {
   const [ai, result] = useState<Guidance>(),
     [loading, wait] = useState(false),
-    [error, report] = useState("");
+    [error, report] = useState(""),
+    [picked, setPicked] = useState("");
   const { plan, rows } = analyze(p),
     next = plan.find((s) => !p.done.includes(s.key)),
-    topic = next ? skills[next.key] : null;
-  const gap = rows.find((r) => r.key === next?.key);
+    focusKey =
+      (picked && rows.some((r) => r.key === picked) ? picked : next?.key) ?? "",
+    topic = focusKey ? skills[focusKey] : null;
+  const gap = rows.find((r) => r.key === focusKey);
   async function run() {
     wait(true);
     report("");
@@ -323,6 +457,22 @@ export function Coaching({ p, go, gemini }: Tools) {
             ? "Practice " + topic.name
             : "Check your progress"}
       </h3>
+      {!ai && rows.length > 0 && (
+        <select
+          className="coachPick"
+          aria-label="Select skill to practice"
+          value={focusKey}
+          onChange={(e) => setPicked(e.target.value)}
+        >
+          {!focusKey && <option value="">Choose a skill to practice…</option>}
+          {rows.map((r) => (
+            <option key={r.key} value={r.key}>
+              {skills[r.key].name}
+              {r.key === next?.key ? " (Recommended)" : ""}
+            </option>
+          ))}
+        </select>
+      )}
       {ai ? (
         <>
           <p>{ai.analysis}</p>

@@ -178,7 +178,7 @@ export default function Home({ go, p, email, save, accounts }: Tools) {
                 </button>
               </>
             ) : (
-              <button className="signup" onClick={() => start()}>
+              <button className="signup" onClick={() => go("dashboard", "guest")}>
                 Continue as Guest
               </button>
             )}

@@ -75,7 +75,7 @@ function Auth({ page, p, go, enter, accounts }: Props) {
           This installation has no account storage. You can save progress in
           this browser.
         </p>
-        <button className="primary" onClick={() => go("career", "guest")}>
+        <button className="primary" onClick={() => go("dashboard", "guest")}>
           Continue as Guest
         </button>
       </main>
@@ -165,7 +165,7 @@ function Auth({ page, p, go, enter, accounts }: Props) {
         <button
           className="outline"
           type="button"
-          onClick={() => go("career", "guest")}
+          onClick={() => go("dashboard", "guest")}
         >
           Continue as Guest
         </button>

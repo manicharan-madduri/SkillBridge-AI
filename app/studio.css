@@ -430,28 +430,113 @@ pre {
   padding-left: 9%;
   min-width: 0;
 }
+.radarHead {
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+.radarControls {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.radarLegend {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.radarLegend span {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-left: 6px;
+}
+.radarLegend span:first-child {
+  margin-left: 0;
+}
+.dotGap {
+  background: var(--accent);
+}
+.dotTarget {
+  background: var(--green);
+}
+.dotMuted {
+  background: #f4f0e6;
+  border: 1.5px solid #73685d;
+}
+.orbitToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 40px;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+.orbitToggle:hover:not(:disabled),
+.orbitToggle[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
 .radar > svg {
   width: 100%;
-  max-height: 282px;
+  max-height: 296px;
   overflow: visible;
 }
 .radar g {
   cursor: pointer;
 }
-.radar polygon {
+.orbitTrack {
+  transition: stroke 0.25s, stroke-width 0.25s;
+}
+.sunHalo {
+  transform-box: fill-box;
   transform-origin: center;
-  animation: radar 0.7s;
+  animation: sunPulse 4.5s ease-in-out infinite;
 }
-.radar i {
-  display: inline-block;
-  background: var(--ink);
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  margin: 0 4px 0 10px;
+.orbitSpin {
+  transform-box: view-box;
+  transform-origin: 0 0;
+  animation: orbitRotate var(--orbit-duration, 28s) linear infinite;
 }
-.radar i + i {
-  background: var(--accent);
+.planetNode {
+  transform-box: view-box;
+  transform-origin: 0 0;
+  animation: orbitCounterRotate var(--orbit-duration, 28s) linear infinite;
+}
+.planetCore {
+  transition: transform 0.2s ease;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.planetNode:hover .planetCore,
+.planetNode:focus-visible .planetCore,
+.planetNode.active .planetCore {
+  transform: scale(1.22);
+}
+.planetLabel {
+  paint-order: stroke;
+  stroke: #fcf9f1;
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  transition: fill 0.2s;
+}
+.radar.paused .orbitSpin,
+.radar.paused .planetNode,
+.radar:has(.planetNode:focus-visible) .orbitSpin,
+.radar:has(.planetNode:focus-visible) .planetNode {
+  animation-play-state: paused;
+}
+@media (hover: hover) {
+  .radar:has(.planetNode:hover) .orbitSpin,
+  .radar:has(.planetNode:hover) .planetNode {
+    animation-play-state: paused;
+  }
 }
 .radarText {
   text-align: center;
@@ -529,6 +614,14 @@ pre {
   align-items: center;
   gap: 8px;
   margin-bottom: 18px;
+}
+.coachPick {
+  margin: 14px 0 4px;
+  padding: 9px 12px;
+  background: #fcf9f1;
+  border-color: #c9c1b3;
+  font-size: 0.88rem;
+  font-weight: 600;
 }
 .coaching details {
   margin-top: 23px;
@@ -650,10 +743,31 @@ pre {
     transform: scaleX(0);
   }
 }
-@keyframes radar {
+@keyframes orbitRotate {
   from {
-    transform: scale(0.5);
-    opacity: 0.1;
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes orbitCounterRotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(-360deg);
+  }
+}
+@keyframes sunPulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.14);
+    opacity: 1;
   }
 }
 @media (max-width: 1080px) {
@@ -1115,12 +1229,10 @@ button[aria-pressed="true"] {
   background: #dcd6c9;
 }
 .track i,
-.comparebar span,
-.radar i {
+.comparebar span {
   background: var(--accent);
 }
-.comparebar b,
-.radar i + i {
+.comparebar b {
   background: var(--ink);
 }
 .coaching {
