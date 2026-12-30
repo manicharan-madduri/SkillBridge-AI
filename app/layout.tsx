@@ -1,6 +1,6 @@
 import type {Metadata} from "next"
-import "@fontsource-variable/manrope/latin.css"
-import "@fontsource-variable/space-grotesk/latin.css"
+import "@fontsource-variable/manrope/index.css"
+import "@fontsource-variable/space-grotesk/index.css"
 import "./global.css"
 import "./home.css"
 import "./studio.css"
