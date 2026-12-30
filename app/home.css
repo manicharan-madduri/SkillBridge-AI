@@ -161,20 +161,19 @@ footer {
   width: 6.65%;
   aspect-ratio: 1;
   color: var(--tint);
-  animation: drift 6s infinite ease-in-out;
 }
 .node.n1 {
   width: 7.65%;
-  animation-delay: -3s;
+  --phase: -3s;
 }
 .node.n2,
 .node.n4 {
   width: 5.8%;
-  animation-delay: -4s;
+  --phase: -4s;
 }
 .node.n3 {
   width: 5.6%;
-  animation-delay: -2s;
+  --phase: -2s;
 }
 .node svg {
   width: 53%;
@@ -214,7 +213,6 @@ footer {
 .node:active:not(:disabled) {
   color: var(--tint);
   transform: translate(-50%, -50%) translateZ(30px) scale(1.14);
-  animation-play-state: paused;
 }
 .destination {
   left: 80%;
@@ -262,7 +260,8 @@ footer {
 }
 @keyframes drift {
   50% {
-    translate: 0 -5px;
+    translate: 0 -1.5px;
+    filter: drop-shadow(0 0 5px currentColor);
   }
 }
 .strip {
@@ -637,8 +636,13 @@ footer.flex {
     linear-gradient(to right, transparent 2%, black 23%, black 95%, transparent);
   mask-composite: intersect;
 }
-.stage .node {
-  animation-duration: 7.5s;
+.node > svg,
+.node > b {
+  animation: drift 6s var(--phase, 0s) infinite ease-in-out;
+}
+.node:hover > *,
+.node:focus-visible > * {
+  animation-play-state: paused;
 }
 .pitch h1 {
   letter-spacing: -0.055em;

@@ -215,7 +215,9 @@ for (const width of [320, 390, 768, 1024, 1440]) {
     await capture(page, "hero-" + width);
     expect(
       await page.evaluate(
-        () => getComputedStyle(document.querySelector(".node")!).animationName,
+        () =>
+          getComputedStyle(document.querySelector(".node.n1 svg")!)
+            .animationName,
       ),
     ).toBe("none");
     await button(page, "Explore Live Demo").click();
